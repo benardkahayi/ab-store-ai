@@ -1,0 +1,7 @@
+fastembed
+langchain-chroma
+langchain-core
+langchain-openai
+langchain-text-splitters
+langgraph
+python-dotenv
