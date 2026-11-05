@@ -1,4 +1,7 @@
 import os
+import re
+from functools import lru_cache
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
@@ -6,7 +9,9 @@ from pydantic import BaseModel, Field
 from app.config import DEFAULT_LANGUAGE, DEFAULT_SESSION_ID
 from app.rag.memory import create_conversation_chain
 from app.rag.pipeline import create_rag_chain
-from app.rag.retriever import create_retriever
+from app.rag.loader import load_markdown_documents
+from app.rag.splitter import split_documents
+from app.rag.hybrid_retriever import create_hybrid_retriever
 from app.rag.vector_store import create_vector_store
 from app.tools.shipping import calculate_product_quote, validate_shipping_estimate
 
@@ -73,10 +78,95 @@ class HandoffResponse(BaseModel):
     follow_up_steps: list[str]
 
 
-def generate_support_reply(question: str, session_id: str = DEFAULT_SESSION_ID, language: str = DEFAULT_LANGUAGE) -> SupportResponse:
-    # Step 1: Create the persistent vector-store retriever for the live knowledge base.
+@lru_cache(maxsize=1)
+def get_support_retriever():
+    # Load and split the knowledge base once.
+    knowledge_base_path = Path(__file__).resolve().parent.parent / "knowledge_base"
+    documents = load_markdown_documents(knowledge_base_path)
+    chunks = split_documents(documents)
+
+    if not chunks:
+        raise RuntimeError(
+            f"No Markdown knowledge chunks found in {knowledge_base_path}"
+        )
+
+    # Connect the indexed vector store with BM25 keyword retrieval.
     vector_store = create_vector_store()
-    retriever = create_retriever(vector_store, top_k=3)
+
+    return create_hybrid_retriever(
+        vector_store=vector_store,
+        documents=chunks,
+        top_k=3,
+        candidate_k=4,
+        vector_weight=0.3,
+        bm25_weight=0.7,
+    )
+
+
+
+def build_fallback_answer(question: str, documents) -> str:
+    """Extract concise factual lines from the highest-ranked document."""
+
+    if not documents:
+        return (
+            "Samahani, sina taarifa za kutosha kuthibitisha jibu lako. "
+            "Tafadhali wasiliana na timu ya AB Store kwa msaada."
+        )
+
+    document = documents[0]
+
+    stop_words = {
+        "je", "ni", "na", "ya", "za", "kwa", "wa", "la", "cha",
+        "mteja", "ana", "gani", "kiasi", "how", "much", "is",
+        "the", "a", "an", "does", "do", "customer", "have",
+        "to", "of", "for", "what", "are", "can", "i", "my",
+    }
+
+    question_words = {
+        word for word in re.findall(r"\w+", question.lower())
+        if word not in stop_words and len(word) > 1
+    }
+
+    candidates = []
+
+    for line in document.page_content.splitlines():
+        line = line.strip()
+
+        if not line:
+            continue
+
+        if line.startswith("#"):
+            continue
+
+        if "Maswali ya Wateja" in line:
+            continue
+
+        if line.endswith("?"):
+            continue
+
+        line = re.sub(r"^[-*]\s*", "", line)
+
+        line_words = set(re.findall(r"\w+", line.lower()))
+        score = len(question_words & line_words)
+
+        if score > 0:
+            candidates.append((score, line))
+
+    candidates.sort(key=lambda item: item[0], reverse=True)
+
+    if not candidates:
+        return (
+            "Samahani, sijapata taarifa inayolingana vya kutosha. "
+            "Tafadhali wasiliana na timu ya AB Store kwa uthibitisho."
+        )
+
+    selected_lines = [line for _, line in candidates[:2]]
+
+    return " ".join(selected_lines)
+
+def generate_support_reply(question: str, session_id: str = DEFAULT_SESSION_ID, language: str = DEFAULT_LANGUAGE) -> SupportResponse:
+    # Step 1: Get the cached hybrid retriever.
+    retriever = get_support_retriever()
 
     # Step 2: Attempt a real generated answer when the API key is configured.
     if os.getenv("OPENAI_API_KEY", "").strip():
@@ -99,24 +189,30 @@ def generate_support_reply(question: str, session_id: str = DEFAULT_SESSION_ID, 
                 language=language,
                 human_support_required=False,
             )
-        except Exception:
-            # Fall back to grounded retrieval text if the LLM is unavailable.
-            pass
+        except Exception as error:
+            # Log the real error instead of silently hiding it.
+            print(
+                f"LLM generation failed: {type(error).__name__}: {error}"
+            )
 
     # Step 3: Use retrieved evidence directly when the model is unavailable.
     source_docs = retriever.invoke(question)
     citations = []
     reference_text = []
+
     for document in source_docs:
-        source_name = document.metadata.get("filename") or document.metadata.get("source") or "unknown source"
-        citations.append(source_name)
+        source_name = (
+            document.metadata.get("filename")
+            or document.metadata.get("source")
+            or "unknown source"
+        )
+
+        if source_name not in citations:
+            citations.append(source_name)
+
         reference_text.append(document.page_content)
 
-    fallback_answer = "I could not verify a live AI answer for this request, but the available AB Store information says: "
-    if reference_text:
-        fallback_answer += " ".join(reference_text[:2])
-    else:
-        fallback_answer += "Please contact the AB Store support team for a verified answer."
+    fallback_answer = build_fallback_answer(question, source_docs)
 
     return SupportResponse(
         answer=fallback_answer,
