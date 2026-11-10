@@ -12,6 +12,7 @@ MAX_HISTORY_MESSAGES = 20
 
 class ConversationState(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]
+    language: str
 
 
 def create_conversation_chain(
@@ -30,6 +31,7 @@ def create_conversation_chain(
         answer = rag_chain.invoke(
             {
                 "question": current_message.content,
+                "language": state["language"],
                 "chat_history": state["messages"][-(MAX_HISTORY_MESSAGES + 1):-1],
             }
         )
@@ -59,8 +61,16 @@ def create_conversation_chain(
             **(config or {}),
             "configurable": {**configurable, "thread_id": session_id},
         }
+        language = inputs.get("language", "en").strip().lower()
+
+        if language not in {"en", "sw"}:
+            raise ValueError("language must be 'en' or 'sw'")
+
         result = compiled_graph.invoke(
-            {"messages": [HumanMessage(content=question)]},
+            {
+                "messages": [HumanMessage(content=question)],
+                "language": language,
+            },
             config=graph_config,
         )
         return str(result["messages"][-1].content)

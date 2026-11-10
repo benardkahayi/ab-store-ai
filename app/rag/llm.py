@@ -1,27 +1,36 @@
-import os
+from pathlib import Path
 
 from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_ollama import ChatOllama
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+load_dotenv(PROJECT_ROOT / ".env")
 
 
-DEFAULT_CHAT_MODEL = "gpt-4o-mini"
+# Cloud AI model
+DEFAULT_CHAT_MODEL = "gemini-3.8-flash"
 
 
-def create_chat_model() -> ChatOpenAI:
-    load_dotenv()
-    api_key = os.getenv("OPENAI_API_KEY", "").strip()
-    if not api_key:
-        raise ValueError(
-            "OPENAI_API_KEY is required. Set it in the environment or local .env file."
-        )
+def create_chat_model() -> ChatGoogleGenerativeAI:
+    """Create the Gemini cloud model."""
+    return ChatGoogleGenerativeAI(
+        model=DEFAULT_CHAT_MODEL,
+        temperature=0,
+        request_timeout=45,
+        retries=1,
+    )
 
-    model_options = {
-        "api_key": api_key,
-        "model": os.getenv("OPENAI_MODEL", DEFAULT_CHAT_MODEL),
-        "temperature": 0,
-    }
-    base_url = os.getenv("OPENAI_BASE_URL", "").strip()
-    if base_url:
-        model_options["base_url"] = base_url
 
-    return ChatOpenAI(**model_options)
+# Local AI model
+DEFAULT_LOCAL_MODEL = "qwen3:14b"
+
+
+def create_local_chat_model() -> ChatOllama:
+    """Create the local Qwen3 model through Ollama."""
+    return ChatOllama(
+        model=DEFAULT_LOCAL_MODEL,
+        temperature=0,
+        num_predict=512,
+    )
