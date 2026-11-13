@@ -79,12 +79,15 @@ def generate_support_reply(question: str, session_id: str = DEFAULT_SESSION_ID, 
     retriever = create_retriever(vector_store, top_k=3)
 
     # Step 2: Attempt a real generated answer when the API key is configured.
-    if os.getenv("OPENAI_API_KEY", "").strip():
+    if os.getenv("EURI_API_KEY", "").strip():
         try:
             rag_chain = create_rag_chain(retriever)
             conversation_chain = create_conversation_chain(rag_chain)
             answer_text = conversation_chain.invoke(
-                {"question": question},
+                {
+                    "question": question,
+                    "language": language.strip().lower(),
+                },
                 config={"configurable": {"session_id": session_id}},
             )
             citations = []

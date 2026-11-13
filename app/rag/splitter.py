@@ -1,14 +1,25 @@
 import re
 
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+def _split_text_simple(text: str, chunk_size: int, chunk_overlap: int) -> list[str]:
+    """Split text into chunks, keeping short text intact."""
+    text = text.strip()
+    if not text:
+        return []
+    if len(text) <= chunk_size:
+        return [text]
+    chunks = []
+    start = 0
+    while start < len(text):
+        end = start + chunk_size
+        if end >= len(text):
+            chunks.append(text[start:])
+            break
+        chunks.append(text[start:end])
+        start = end - chunk_overlap
+    return chunks
 
 
 def split_documents(documents, chunk_size=1000, chunk_overlap=100):
-    text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=chunk_size,
-        chunk_overlap=chunk_overlap,
-    )
-
     chunks = []
 
     for document in documents:
@@ -20,15 +31,23 @@ def split_documents(documents, chunk_size=1000, chunk_overlap=100):
 
         for section in sections:
             section = section.strip()
-
-            # Ignore the document title and empty sections.
-            if not section.startswith("## "):
+            if not section:
                 continue
 
-            heading = section.splitlines()[0].replace("## ", "").strip()
-
             metadata = dict(base_metadata)
-            metadata["section"] = heading
+
+            if section.startswith("## "):
+                heading = section.splitlines()[0].replace("## ", "").strip()
+                metadata["section"] = heading
+            else:
+                # Preamble / title before the first heading: split it too
+                pieces = _split_text_simple(section, chunk_size, chunk_overlap)
+                for piece in pieces:
+                    chunks.append({
+                        "content": piece,
+                        "metadata": metadata,
+                    })
+                continue
 
             if len(section) <= chunk_size:
                 chunks.append({
@@ -36,15 +55,42 @@ def split_documents(documents, chunk_size=1000, chunk_overlap=100):
                     "metadata": metadata,
                 })
             else:
-                smaller_chunks = text_splitter.create_documents(
-                    [section],
-                    metadatas=[metadata],
-                )
-
-                for smaller_chunk in smaller_chunks:
+                for piece in _split_text_simple(section, chunk_size, chunk_overlap):
                     chunks.append({
-                        "content": smaller_chunk.page_content,
-                        "metadata": smaller_chunk.metadata,
+                        "content": piece,
+                        "metadata": metadata,
                     })
 
     return chunks
+
+
+class SimpleSplitter:
+    """Simple document splitter that loads and splits markdown files."""
+
+    def __init__(self, chunk_size=1000, chunk_overlap=100):
+        self._chunk_size = chunk_size
+        self._chunk_overlap = chunk_overlap
+
+    def split_text(self, text: str) -> list[str]:
+        """Split text into chunks."""
+        return _split_text_simple(text, self._chunk_size, self._chunk_overlap)
+
+    def load_and_split(self, file_path: str) -> list[Document]:
+        """Load a single file and split it into chunks.
+
+        Args:
+            file_path: Path to a markdown file.
+
+        Returns:
+            A list of Document objects.
+        """
+        from langchain_core.documents import Document
+        with open(file_path) as f:
+            text = f.read()
+        pieces = _split_text_simple(text, self._chunk_size, self._chunk_overlap)
+        return [Document(page_content=p) for p in pieces]
+
+
+def create_splitter() -> SimpleSplitter:
+    """Create a splitter instance for loading and splitting knowledge base files."""
+    return SimpleSplitter()

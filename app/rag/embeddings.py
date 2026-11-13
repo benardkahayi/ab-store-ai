@@ -1,19 +1,45 @@
-from fastembed import TextEmbedding
-from langchain_core.embeddings import Embeddings
+import os
+from typing import TYPE_CHECKING
+
+from langchain_core.embeddings import Embeddings as LCEmbeddings
 
 
-DEFAULT_EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+class EuriEmbeddings(LCEmbeddings):
+    """Embeddings via the EURI API (OpenAI-compatible endpoint), no model download needed.
 
+    Implements LangChain ``Embeddings`` interface. For ChromaDB, wrap with
+    ``ChromaEmbeddingWrapper`` (see vector_store.py).
+    """
 
-class FastEmbedEmbeddings(Embeddings):
-    def __init__(self, model_name=DEFAULT_EMBEDDING_MODEL):
-        self._model = TextEmbedding(model_name=model_name)
+    def __init__(self, api_key: str | None = None, base_url: str | None = None):
+        api_key = api_key or os.getenv("EURI_API_KEY", "")
+        if not api_key:
+            raise ValueError("EURI_API_KEY is not configured")
+        self._client = _get_openai_client(api_key, base_url)
+
+    # -- LangChain interface ------------------------------------------------
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        return [
-            [float(value) for value in embedding]
-            for embedding in self._model.embed(texts)
-        ]
+        results = self._client.embeddings.create(model="text-embedding-3-small", input=texts)
+        return [d.embedding for d in results.data]
 
     def embed_query(self, text: str) -> list[float]:
         return self.embed_documents([text])[0]
+
+    # -- ChromaDB interface (for use with `as ChromaEmbeddingWrapper`) --
+    # chromadb EmbeddingFunction is a protocol with `__call__`
+    # The wrapper handles this; see vector_store.py
+
+
+def _get_openai_client(api_key: str, base_url: str | None = None):
+    from openai import OpenAI
+    url = base_url or os.getenv("OPENAI_BASE_URL", "https://api.euron.one/api/v1/euri")
+    return OpenAI(api_key=api_key, base_url=url)
+
+
+DEFAULT_EMBEDDING_MODEL = "text-embedding-3-small"
+
+
+def create_embeddings() -> EuriEmbeddings:
+    """Factory: create the default EURI-based embeddings instance."""
+    return EuriEmbeddings()

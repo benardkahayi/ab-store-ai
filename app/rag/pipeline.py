@@ -15,8 +15,11 @@ def create_rag_prompt_chain(retriever: Runnable) -> Runnable:
         | RunnableLambda(format_retrieved_context)
     )
 
-    # Step 2: Add retrieved context to the question.
-    return RunnablePassthrough.assign(context=context_chain) | RAG_CHAT_PROMPT
+    # Step 2: Add retrieved context and language to the question.
+    return RunnablePassthrough.assign(
+        context=context_chain,
+        language=lambda x: x.get("language", "en"),
+    ) | RAG_CHAT_PROMPT
 
 
 def create_rag_chain(

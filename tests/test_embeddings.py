@@ -1,27 +1,86 @@
+import os
 import unittest
-from unittest.mock import patch
-
-from app.rag.embeddings import DEFAULT_EMBEDDING_MODEL, FastEmbedEmbeddings
+from unittest.mock import MagicMock, patch
 
 
-class FakeEmbeddingModel:
-    def embed(self, texts):
-        return ([0.1, 0.2, 0.3] for _ in texts)
+class EuriEmbeddingsTests(unittest.TestCase):
+    """Tests for EuriEmbeddings (EURI API-backed embeddings)."""
+
+    def setUp(self):
+        os.environ["EURI_API_KEY"] = "test-key"
+
+    def tearDown(self):
+        os.environ.pop("EURI_API_KEY", None)
+
+    @patch("app.rag.embeddings._get_openai_client")
+    def test_embed_documents(self, mock_get_client):
+        from app.rag.embeddings import EuriEmbeddings
+
+        mock_client = MagicMock()
+        mock_get_client.return_value = mock_client
+
+        mock_data = [MagicMock(embedding=[0.1, 0.2])]
+        mock_result = MagicMock(data=mock_data)
+        mock_client.embeddings.create.return_value = mock_result
+
+        embeddings = EuriEmbeddings()
+        result = embeddings.embed_documents(["hello"])
+
+        self.assertEqual(result, [[0.1, 0.2]])
+        mock_client.embeddings.create.assert_called_once_with(
+            model="text-embedding-3-small",
+            input=["hello"],
+        )
+
+    @patch("app.rag.embeddings._get_openai_client")
+    def test_embed_query(self, mock_get_client):
+        from app.rag.embeddings import EuriEmbeddings
+
+        mock_client = MagicMock()
+        mock_get_client.return_value = mock_client
+
+        mock_data = [MagicMock(embedding=[0.3, 0.4])]
+        mock_result = MagicMock(data=mock_data)
+        mock_client.embeddings.create.return_value = mock_result
+
+        embeddings = EuriEmbeddings()
+        result = embeddings.embed_query("hello")
+
+        self.assertEqual(result, [0.3, 0.4])
+
+    def test_requires_api_key(self):
+        from app.rag.embeddings import EuriEmbeddings
+
+        os.environ.pop("EURI_API_KEY", None)
+        with self.assertRaises(ValueError) as ctx:
+            EuriEmbeddings()
+        self.assertIn("EURI_API_KEY is not configured", str(ctx.exception))
+
+    @patch("app.rag.embeddings._get_openai_client")
+    def test_embed_documents_returns_list_of_lists(self, mock_get_client):
+        from app.rag.embeddings import EuriEmbeddings
+
+        mock_client = MagicMock()
+        mock_get_client.return_value = mock_client
+
+        mock_data = [MagicMock(embedding=[0.5, 0.6])]
+        mock_result = MagicMock(data=mock_data)
+        mock_client.embeddings.create.return_value = mock_result
+
+        embeddings = EuriEmbeddings()
+        result = embeddings.embed_documents(["hello"])
+
+        self.assertEqual(result, [[0.5, 0.6]])
 
 
-class FastEmbedEmbeddingsTests(unittest.TestCase):
-    @patch("app.rag.embeddings.TextEmbedding")
-    def test_embeds_documents_and_queries(self, text_embedding):
-        model = FakeEmbeddingModel()
-        text_embedding.return_value = model
-        embeddings = FastEmbedEmbeddings()
+class CreateEmbeddingsTests(unittest.TestCase):
+    @patch("app.rag.embeddings.EuriEmbeddings")
+    def test_returns_euri_embeddings(self, mock_cls):
+        from app.rag.embeddings import create_embeddings
 
-        document_vectors = embeddings.embed_documents(["Air shipping", "Usafirishaji wa anga"])
-        query_vector = embeddings.embed_query("Shipping cost")
-
-        text_embedding.assert_called_once_with(model_name=DEFAULT_EMBEDDING_MODEL)
-        self.assertEqual(document_vectors, [[0.1, 0.2, 0.3], [0.1, 0.2, 0.3]])
-        self.assertEqual(query_vector, [0.1, 0.2, 0.3])
+        result = create_embeddings()
+        mock_cls.assert_called_once()
+        self.assertIsInstance(result, MagicMock)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,1181 @@
+{
+  "evaluation_time_utc": "2026-11-13T07:55:05.563935+00:00",
+  "configuration": {
+    "top_k": 3,
+    "dataset": "/home/ethlab/ab-store-ai/evaluation/datasets/customer_questions.json",
+    "model": "Production RAG configuration"
+  },
+  "summary": {
+    "total_questions": 40,
+    "successful_questions": 40,
+    "failed_questions": 0,
+    "answerable_questions": 30,
+    "confirmation_required_questions": 10,
+    "retrieval_source_hit_rate": 0.6,
+    "average_retrieval_fact_coverage": 0.5111111111111112,
+    "average_answer_fact_coverage": 0.5944444444444444,
+    "confirmation_signal_rate": 0.4,
+    "questions_by_language": {
+      "en": 20,
+      "sw": 20
+    },
+    "questions_by_category": {
+      "business": 6,
+      "ordering": 6,
+      "shipping": 12,
+      "collection": 6,
+      "unknown_information": 10
+    },
+    "manual_review_required": true
+  },
+  "results": [
+    {
+      "id": "EN001",
+      "language": "en",
+      "category": "business",
+      "question": "What does AB Store China Agency do?",
+      "answerable": true,
+      "expected_source": "business_profile.md",
+      "expected_facts": [
+        "China",
+        "Tanzania",
+        "sourcing"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0.6666666666666666,
+      "answer": "AB Store China Agency specializes in helping clients source, purchase, and ship products from China to Tanzania. \n\nOur main services include:\n- **Product Sourcing:** Assisting you in finding products from reliable suppliers in China.\n- **Product Purchasing:** Buying products directly from Chinese suppliers on your behalf.\n- **International Shipping:** Transporting your goods from China to Tanzania via air shipping (for fast delivery based on actual weight) or sea shipping (for larger shipments calculated per CBM) [shipping_rates.md].\n\nPlease let us know how we can assist you with your sourcing or shipping needs today!",
+      "answer_fact_coverage": 1.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [
+        "China",
+        "Tanzania"
+      ],
+      "answer_matched_facts": [
+        "China",
+        "Tanzania",
+        "sourcing"
+      ]
+    },
+    {
+      "id": "EN002",
+      "language": "en",
+      "category": "business",
+      "question": "Is AB Store an online retail marketplace?",
+      "answerable": true,
+      "expected_source": "business_profile.md",
+      "expected_facts": [
+        "not a general online retail marketplace"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0.0,
+      "answer": "No, AB Store is not an online retail marketplace. \n\nAB Store China Agency is a sourcing and logistics agency that assists clients with:\n- **Product Sourcing:** Finding products from suppliers in China.\n- **Product Purchasing:** Buying products from Chinese suppliers on your behalf.\n- **International Shipping:** Transporting goods from China to Tanzania via air or sea freight.\n\nIf you need assistance with sourcing, purchasing, or shipping items from China, please let us know how we can help!",
+      "answer_fact_coverage": 0.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [],
+      "answer_matched_facts": []
+    },
+    {
+      "id": "EN003",
+      "language": "en",
+      "category": "business",
+      "question": "Which product categories can AB Store help me source?",
+      "answerable": true,
+      "expected_source": "business_profile.md",
+      "expected_facts": [
+        "clothing",
+        "electronics",
+        "kitchen utensils"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0.0,
+      "answer": "Specific details on the available product categories for sourcing are not specified in our current reference material. \n\nPlease reach out to our human support team with details about the items you are looking for, and an agent will be happy to assist you with sourcing your specific products from China!",
+      "answer_fact_coverage": 0.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [],
+      "answer_matched_facts": []
+    },
+    {
+      "id": "EN004",
+      "language": "en",
+      "category": "ordering",
+      "question": "Can I send an Alibaba link to order a product?",
+      "answerable": true,
+      "expected_source": "services.md",
+      "expected_facts": [
+        "Alibaba",
+        "product link"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0.0,
+      "answer": "Yes, you can share an Alibaba link with us! \n\nOur team assists with purchasing products directly from suppliers in China and shipping them to Tanzania. Please provide the product link along with details such as:\n\n- Quantity\n- Specifications (color, size, model, etc.)\n\nOnce provided, our team can help verify the details and assist you with the ordering process. Would you like to share the link now?",
+      "answer_fact_coverage": 1.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [],
+      "answer_matched_facts": [
+        "Alibaba",
+        "product link"
+      ]
+    },
+    {
+      "id": "EN005",
+      "language": "en",
+      "category": "ordering",
+      "question": "Can I send a photograph instead of a product link?",
+      "answerable": true,
+      "expected_source": "services.md",
+      "expected_facts": [
+        "photograph",
+        "screenshot"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0.0,
+      "answer": "Thank you for contacting AB Store China Agency.\n\nI do not have specific information in my system regarding whether a photograph can be accepted instead of a product link for sourcing or purchasing. \n\nPlease connect with our human support team so a customer service representative can assist you directly with your request.",
+      "answer_fact_coverage": 0.5,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [],
+      "answer_matched_facts": [
+        "photograph"
+      ]
+    },
+    {
+      "id": "EN006",
+      "language": "en",
+      "category": "ordering",
+      "question": "Does AB Store help customers purchase products from China?",
+      "answerable": true,
+      "expected_source": "services.md",
+      "expected_facts": [
+        "purchasing",
+        "product details",
+        "applicable costs"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0.0,
+      "answer": "Yes, AB Store China Agency assists customers with purchasing products from suppliers in China as well as shipping them to Tanzania. \n\nIf you need assistance finding specific products, negotiating with suppliers, or placing an order, please let us know what you are looking for, or we can connect you with our human support team to assist you directly!",
+      "answer_fact_coverage": 0.3333333333333333,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [],
+      "answer_matched_facts": [
+        "purchasing"
+      ]
+    },
+    {
+      "id": "EN007",
+      "language": "en",
+      "category": "shipping",
+      "question": "How much does normal air shipping cost per kilogram?",
+      "answerable": true,
+      "expected_source": "shipping_rates.md",
+      "expected_facts": [
+        "USD 13",
+        "per kilogram"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": true,
+      "retrieval_fact_coverage": 1.0,
+      "answer": "Air shipping for normal packages costs **USD 13 per kilogram** based on actual weight [shipping_rates.md]. \n\nThe estimated delivery time is **3–5 days** [shipping_rates.md]. Please note that special or oversized packages may require a separate quotation [shipping_rates.md].\n\nFeel free to ask if you have any additional questions or need help with a shipment!",
+      "answer_fact_coverage": 1.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [
+        "USD 13",
+        "per kilogram"
+      ],
+      "answer_matched_facts": [
+        "USD 13",
+        "per kilogram"
+      ]
+    },
+    {
+      "id": "EN008",
+      "language": "en",
+      "category": "shipping",
+      "question": "How long does air shipping take?",
+      "answerable": true,
+      "expected_source": "shipping_rates.md",
+      "expected_facts": [
+        "3-5 days"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": true,
+      "retrieval_fact_coverage": 0.0,
+      "answer": "Air shipping takes an estimated 3 to 5 days for normal packages [shipping_rates.md]. \n\nPlease let me know if you would like assistance estimating shipping costs or need help with anything else!",
+      "answer_fact_coverage": 0.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [],
+      "answer_matched_facts": []
+    },
+    {
+      "id": "EN009",
+      "language": "en",
+      "category": "shipping",
+      "question": "How is air cargo calculated?",
+      "answerable": true,
+      "expected_source": "shipping_rates.md",
+      "expected_facts": [
+        "actual weight"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": true,
+      "retrieval_fact_coverage": 1.0,
+      "answer": "Air shipping for normal packages is calculated based on the actual weight of your shipment at a rate of **USD 13 per kilogram** [shipping_rates.md]. \n\nHere are a few additional details regarding our air cargo service [shipping_rates.md]:\n* **Estimated Delivery Time:** 3 to 5 days.\n* **Special or Oversized Packages:** May require a separate quotation.\n\nPlease note that shipping calculations are estimates until officially confirmed by AB Store. If you have specific package details or need help with an estimate, feel free to share them!",
+      "answer_fact_coverage": 1.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [
+        "actual weight"
+      ],
+      "answer_matched_facts": [
+        "actual weight"
+      ]
+    },
+    {
+      "id": "EN010",
+      "language": "en",
+      "category": "shipping",
+      "question": "What is the sea shipping rate per CBM?",
+      "answerable": true,
+      "expected_source": "shipping_rates.md",
+      "expected_facts": [
+        "USD 490",
+        "CBM"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": true,
+      "retrieval_fact_coverage": 1.0,
+      "answer": "The sea shipping rate is **USD 490 per CBM** [shipping_rates.md].\n\nHere are a few key details regarding sea shipping:\n* **Customs and Clearance:** Included in the shipping rate [shipping_rates.md].\n* **Estimated Delivery Time:** 35–40 days [shipping_rates.md].\n* **Collection:** Shipments are picked up from the designated AB Store collection point in Tanzania (door-to-door/personal-address delivery is not included in the standard rate) [shipping_rates.md].\n\nPlease let us know if you have any questions or need assistance with your shipment!",
+      "answer_fact_coverage": 1.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [
+        "USD 490",
+        "CBM"
+      ],
+      "answer_matched_facts": [
+        "USD 490",
+        "CBM"
+      ]
+    },
+    {
+      "id": "EN011",
+      "language": "en",
+      "category": "shipping",
+      "question": "How long does sea shipping take?",
+      "answerable": true,
+      "expected_source": "shipping_rates.md",
+      "expected_facts": [
+        "35-40 days"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": true,
+      "retrieval_fact_coverage": 0.0,
+      "answer": "Estimated sea shipping delivery time is **35–40 days** [shipping_rates.md]. Please note that delivery times are estimates.\n\nCustoms clearance is included in the sea shipping rate, and packages are collected from the designated AB Store collection point in Tanzania [shipping_rates.md]. \n\nIf you have any further questions or need help with a shipment, please let me know!",
+      "answer_fact_coverage": 0.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [],
+      "answer_matched_facts": []
+    },
+    {
+      "id": "EN012",
+      "language": "en",
+      "category": "shipping",
+      "question": "Are customs and clearance included in sea shipping?",
+      "answerable": true,
+      "expected_source": "shipping_rates.md",
+      "expected_facts": [
+        "customs",
+        "clearance",
+        "included"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": true,
+      "retrieval_fact_coverage": 1.0,
+      "answer": "Yes, customs and clearance fees are included in our standard sea shipping rate [source: knowledge_base/03_shipping/shipping_rates.md]. \n\nFor your reference, sea shipping is USD 490 per CBM with an estimated transit time of 35–40 days to the designated AB Store collection point in Tanzania [source: knowledge_base/03_shipping/shipping_rates.md]. \n\nPlease let us know if you have any other questions!",
+      "answer_fact_coverage": 1.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [
+        "customs",
+        "clearance",
+        "included"
+      ],
+      "answer_matched_facts": [
+        "customs",
+        "clearance",
+        "included"
+      ]
+    },
+    {
+      "id": "EN013",
+      "language": "en",
+      "category": "collection",
+      "question": "Where do customers collect their products?",
+      "answerable": true,
+      "expected_source": "shipping_rates.md",
+      "expected_facts": [
+        "designated AB Store collection point"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": true,
+      "retrieval_fact_coverage": 1.0,
+      "answer": "Customers collect their products from the designated AB Store collection point in Tanzania [shipping_rates.md]. \n\nPlease note that delivery to a personal address is not included in the standard sea shipping rate [shipping_rates.md]. Once your shipment arrives at the collection point, you have seven (7) days to collect it [shipping_rates.md]. \n\nIf you need any assistance regarding a specific shipment, please feel free to ask!",
+      "answer_fact_coverage": 1.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [
+        "designated AB Store collection point"
+      ],
+      "answer_matched_facts": [
+        "designated AB Store collection point"
+      ]
+    },
+    {
+      "id": "EN014",
+      "language": "en",
+      "category": "collection",
+      "question": "How many days do I have to collect my products?",
+      "answerable": true,
+      "expected_source": "shipping_rates.md",
+      "expected_facts": [
+        "seven days"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": true,
+      "retrieval_fact_coverage": 1.0,
+      "answer": "You have **7 days** to collect your products after they arrive at the designated AB Store collection point in Tanzania [shipping_rates.md]. \n\nPlease note that additional charges may apply if shipments are collected after the seven-day period, and the exact amount must be confirmed directly by AB Store [shipping_rates.md]. \n\nPlease let me know if you have any other questions!",
+      "answer_fact_coverage": 0.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [
+        "seven days"
+      ],
+      "answer_matched_facts": []
+    },
+    {
+      "id": "EN015",
+      "language": "en",
+      "category": "collection",
+      "question": "Will I be charged extra if I collect my products after seven days?",
+      "answerable": true,
+      "expected_source": "shipping_rates.md",
+      "expected_facts": [
+        "additional charges",
+        "confirmed by AB Store"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": true,
+      "retrieval_fact_coverage": 1.0,
+      "answer": "Yes, additional charges may apply if you collect your products after the seven-day collection period [shipping_rates.md]. The exact amount must be confirmed directly by AB Store [shipping_rates.md].\n\nIf you need help or further assistance regarding your collection, please let us know so we can connect you with human support!",
+      "answer_fact_coverage": 0.5,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [
+        "additional charges",
+        "confirmed by AB Store"
+      ],
+      "answer_matched_facts": [
+        "additional charges"
+      ]
+    },
+    {
+      "id": "SW001",
+      "language": "sw",
+      "category": "business",
+      "question": "AB Store China Agency inafanya kazi gani?",
+      "answerable": true,
+      "expected_source": "business_profile.md",
+      "expected_facts": [
+        "China",
+        "Tanzania",
+        "sourcing"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0.6666666666666666,
+      "answer": "Habari! AB Store China Agency inajishughulisha na kutoa huduma za kukuwezesha kuagiza na kusafirisha bidhaa kutoka China kwenda Tanzania. Huduma zetu kuu ni:\n\n1. **Kutafuta bidhaa (Product sourcing):** Kukusaidia kupata bidhaa unazohitaji kutoka kwa wauzaji nchini China.\n2. **Kununua bidhaa (Product purchasing):** Kukusaidia kununua bidhaa kutoka kwa wauzaji wa China.\n3. **Usafirishaji wa bidhaa (International shipping):** Kusafirisha mizigo yako kutoka China kwenda Tanzania kwa njia ya ndege (Air shipping) au kwa njia ya bahari (Sea shipping) [shipping_rates.md].\n\nJe, kuna huduma yoyote kati ya hizi unayohitaji msaada nayo leo?",
+      "answer_fact_coverage": 1.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [
+        "China",
+        "Tanzania"
+      ],
+      "answer_matched_facts": [
+        "China",
+        "Tanzania",
+        "sourcing"
+      ]
+    },
+    {
+      "id": "SW002",
+      "language": "sw",
+      "category": "business",
+      "question": "Je, AB Store ni duka la kawaida la mtandaoni?",
+      "answerable": true,
+      "expected_source": "business_profile.md",
+      "expected_facts": [
+        "sourcing agency",
+        "marketplace"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0.0,
+      "answer": "Habari! Hapana, AB Store si duka la kawaida la mtandaoni tu. Kitaalamu sisi ni wakala wa huduma za China (AB Store China Agency). \n\nTunasaidia wateja wetu katika huduma zifuatazo:\n- **Kutafutiwa bidhaa kutoka China** (Product sourcing).\n- **Kununua bidhaa kutoka kwa wauzaji wa China** (Product purchasing).\n- **Usafirishaji wa bidhaa kutoka China kwenda Tanzania** kwa njia ya ndege au baharini (International shipping).\n\nJe, una bidhaa yoyote ungependa tukuwezeshe kuipata, kununua, au kuisafirisha kutoka China?",
+      "answer_fact_coverage": 0.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [],
+      "answer_matched_facts": []
+    },
+    {
+      "id": "SW003",
+      "language": "sw",
+      "category": "business",
+      "question": "Ni bidhaa gani ambazo AB Store inaweza kunisaidia kupata?",
+      "answerable": true,
+      "expected_source": "business_profile.md",
+      "expected_facts": [
+        "nguo",
+        "electronics",
+        "vifaa vya jikoni"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0.0,
+      "answer": "Habari! AB Store China Agency inakusaidia katika kutafutiwa bidhaa kutoka China (product sourcing) pamoja na kununua bidhaa kutoka kwa wauzaji wa China (product purchasing) kulingana na mahitaji yako.\n\nTafadhali tueleze aina ya bidhaa unayotaka au utupe maelezo yake ili tukusaidie. Iwapo unahitaji msaada zaidi wa kina kuhusu bidhaa mahususi, tunaweza pia kukuunganisha na timu yetu ya huduma kwa wateja ili ikusaidie kikamilifu.",
+      "answer_fact_coverage": 0.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [],
+      "answer_matched_facts": []
+    },
+    {
+      "id": "SW004",
+      "language": "sw",
+      "category": "ordering",
+      "question": "Naweza kutuma link ya bidhaa kutoka Alibaba?",
+      "answerable": true,
+      "expected_source": "services.md",
+      "expected_facts": [
+        "Alibaba",
+        "link"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0.0,
+      "answer": "Ndiyo, unaweza kutuma link ya bidhaa kutoka Alibaba. \n\nTafadhali tuma link hiyo hapa pamoja na maelezo kuhusu idadi na sifa za bidhaa unazohitaji. Tutafurahi kukusaidia katika mchakato wa kununua na kusafirisha bidhaa zako kutoka China kwenda Tanzania.",
+      "answer_fact_coverage": 1.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [],
+      "answer_matched_facts": [
+        "Alibaba",
+        "link"
+      ]
+    },
+    {
+      "id": "SW005",
+      "language": "sw",
+      "category": "ordering",
+      "question": "Naweza kutuma picha ya bidhaa badala ya link?",
+      "answerable": true,
+      "expected_source": "services.md",
+      "expected_facts": [
+        "picha",
+        "screenshot"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0.0,
+      "answer": "Habari! Kuhusu kutuma picha ya bidhaa badala ya kiunganishi (link), sina taarifa kamili za utaratibu huo kwenye mfumo wangu kwa sasa.\n\nTafadhali wasiliana na timu yetu ya huduma kwa wateja (human support) ili uweze kusaidiwa moja kwa moja na mhudumu wetu kuhusiana na picha ya bidhaa unayotaka kutafutiwa au kununuliwa.",
+      "answer_fact_coverage": 0.5,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [],
+      "answer_matched_facts": [
+        "picha"
+      ]
+    },
+    {
+      "id": "SW006",
+      "language": "sw",
+      "category": "ordering",
+      "question": "Je, AB Store inanisaidia kununua bidhaa kutoka China?",
+      "answerable": true,
+      "expected_source": "services.md",
+      "expected_facts": [
+        "kununua",
+        "gharama"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0.5,
+      "answer": "Ndio, AB Store China Agency inakusaidia kununua bidhaa kutoka kwa wauzaji wa China. \n\nHuduma zetu zinajumuisha:\n- Kutafutiwa bidhaa kutoka China.\n- Kununua bidhaa kutoka kwa wauzaji wa China.\n- Usafirishaji wa bidhaa kutoka China kwenda Tanzania (kwa njia ya ndege au bahari).\n\nJe, kuna bidhaa yoyote mahususi unayohitaji kuagiza au ungependa tukusaidie kuipata?",
+      "answer_fact_coverage": 0.5,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [
+        "gharama"
+      ],
+      "answer_matched_facts": [
+        "kununua"
+      ]
+    },
+    {
+      "id": "SW007",
+      "language": "sw",
+      "category": "shipping",
+      "question": "Usafirishaji wa anga kwa mzigo wa kawaida ni dola ngapi kwa kilo?",
+      "answerable": true,
+      "expected_source": "shipping_rates.md",
+      "expected_facts": [
+        "USD 13",
+        "kilo"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": true,
+      "retrieval_fact_coverage": 1.0,
+      "answer": "Hujambo! Bei ya usafirishaji wa ndege (anga) kwa vifurushi vya kawaida ni **USD 13 kwa kila kilo**, na gharama huhesabiwa kwa kutumia uzito halisi wa mzigo [shipping_rates.md].\n\nMuda wa makadirio ya mzigo kufika ni **siku 3–5** [shipping_rates.md]. Unapaswa kuzingatia kuwa mizigo maalumu au mikubwa inaweza kuhitaji mahesabu au nukuu maalumu [shipping_rates.md].\n\nJe, una swali jingine au unahitaji msaada zaidi kuhusu mzigo wako?",
+      "answer_fact_coverage": 1.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [
+        "USD 13",
+        "kilo"
+      ],
+      "answer_matched_facts": [
+        "USD 13",
+        "kilo"
+      ]
+    },
+    {
+      "id": "SW008",
+      "language": "sw",
+      "category": "shipping",
+      "question": "Mzigo wa anga unakadiriwa kufika baada ya siku ngapi?",
+      "answerable": true,
+      "expected_source": "shipping_rates.md",
+      "expected_facts": [
+        "siku 3-5"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": true,
+      "retrieval_fact_coverage": 0.0,
+      "answer": "Habari! Muda wa makadirio ya kufika kwa mzigo wa usafirishaji wa ndege (anga) ni **siku 3 hadi 5** [shipping_rates.md].\n\nTafadhali ukitaka kujua mengi zaidi au kama unahitaji msaada wowote mwingine, usisite kuuliza!",
+      "answer_fact_coverage": 0.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [],
+      "answer_matched_facts": []
+    },
+    {
+      "id": "SW009",
+      "language": "sw",
+      "category": "shipping",
+      "question": "Gharama ya air cargo inahesabiwaje?",
+      "answerable": true,
+      "expected_source": "shipping_rates.md",
+      "expected_facts": [
+        "uzito halisi"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": true,
+      "retrieval_fact_coverage": 1.0,
+      "answer": "Hujambo! Gharama za usafirishaji wa ndege (air shipping) zinahesabiwa kwa kutumia uzito halisi wa mzigo [shipping_rates.md].\n\nViwango vyetu vya usafirishaji wa ndege ni kama ifuatavyo:\n- **Bei:** USD 13 kwa kila kilo kwa vifurushi vya kawaida [shipping_rates.md].\n- **Njia ya Uhesabuji:** Uzito halisi wa mzigo [shipping_rates.md].\n- **Muda wa Makadirio:** Siku 3–5 [shipping_rates.md].\n\n*Zingatia:* Mizigo maalumu au mikubwa sana inaweza kuhitaji bei au nukuu maalumu [shipping_rates.md].\n\nJe, una mzigo wenye uzito maalum ungependa tukusaidie kupata makadirio ya gharama zake?",
+      "answer_fact_coverage": 1.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [
+        "uzito halisi"
+      ],
+      "answer_matched_facts": [
+        "uzito halisi"
+      ]
+    },
+    {
+      "id": "SW010",
+      "language": "sw",
+      "category": "shipping",
+      "question": "Bei ya usafirishaji wa baharini ni kiasi gani kwa CBM?",
+      "answerable": true,
+      "expected_source": "shipping_rates.md",
+      "expected_facts": [
+        "USD 490",
+        "CBM"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": true,
+      "retrieval_fact_coverage": 1.0,
+      "answer": "Habari! Bei ya usafirishaji wa baharini ni **USD 490 kwa kila CBM** [shipping_rates.md].\n\nMaelezo mengine muhimu kuhusu usafirishaji wa baharini:\n- **Muda wa kuwasili:** Makadirio ya muda wa usafirishaji ni siku 35–40 [shipping_rates.md].\n- **Forodha:** Gharama za forodha na clearance zimejumuishwa tayari kwenye bei hii [shipping_rates.md].\n- **Eneo la kuchukulia:** Mzigo huchukuliwa katika kituo maalumu cha kuchukulia mizigo cha AB Store nchini Tanzania. Usafirishaji mpaka nyumbani au kwenye anwani binafsi haujajumuishwa kwenye bei hii ya kawaida [shipping_rates.md].\n\nJe, una vipimo vya mzigo wako ungependa tukusaidie kufanya makadirio ya gharama?",
+      "answer_fact_coverage": 1.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [
+        "USD 490",
+        "CBM"
+      ],
+      "answer_matched_facts": [
+        "USD 490",
+        "CBM"
+      ]
+    },
+    {
+      "id": "SW011",
+      "language": "sw",
+      "category": "shipping",
+      "question": "Usafirishaji wa baharini unachukua siku ngapi?",
+      "answerable": true,
+      "expected_source": "shipping_rates.md",
+      "expected_facts": [
+        "siku 35-40"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": true,
+      "retrieval_fact_coverage": 0.0,
+      "answer": "Makadirio ya muda wa usafirishaji wa baharini ni siku 35 hadi 40 [shipping_rates.md]. \n\nGharama za forodha na kibali (clearance) zimejumuishwa kwenye usafirishaji huu, na mzigo ukifika utachukuliwa katika kituo maalumu cha AB Store nchini Tanzania [shipping_rates.md].\n\nJe, kuna maelezo zaidi au msaada wowote unaohitaji kuhusu usafirishaji wetu?",
+      "answer_fact_coverage": 0.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [],
+      "answer_matched_facts": []
+    },
+    {
+      "id": "SW012",
+      "language": "sw",
+      "category": "shipping",
+      "question": "Gharama za forodha na clearance zimejumuishwa kwenye shipping ya baharini?",
+      "answerable": true,
+      "expected_source": "shipping_rates.md",
+      "expected_facts": [
+        "forodha",
+        "clearance",
+        "zimejumuishwa"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": true,
+      "retrieval_fact_coverage": 1.0,
+      "answer": "Ndiyo, gharama za forodha na kibali (clearance) zimejumuishwa kikamilifu kwenye bei ya usafirishaji wa baharini [shipping_rates.md].\n\nBei ya usafirishaji wa baharini ni USD 490 kwa kila CBM, na muda wa makadirio ya mzigo kufika ni siku 35–40 [shipping_rates.md]. Ukishafika Tanzania, utachukua mzigo wako katika kituo maalumu cha AB Store [shipping_rates.md].\n\nJe, kuna maelezo zaidi au msaada wowote unaohitaji kuhusu usafirishaji wako?",
+      "answer_fact_coverage": 1.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [
+        "forodha",
+        "clearance",
+        "zimejumuishwa"
+      ],
+      "answer_matched_facts": [
+        "forodha",
+        "clearance",
+        "zimejumuishwa"
+      ]
+    },
+    {
+      "id": "SW013",
+      "language": "sw",
+      "category": "collection",
+      "question": "Nitachukulia mzigo wangu wapi ukifika Tanzania?",
+      "answerable": true,
+      "expected_source": "shipping_rates.md",
+      "expected_facts": [
+        "kituo maalumu",
+        "AB Store"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": true,
+      "retrieval_fact_coverage": 1.0,
+      "answer": "Jambo! Mzigo wako ukifika Tanzania, utauchukulia katika kituo maalumu cha kuchukulia mizigo (*collection point*) cha AB Store [shipping_rates.md]. \n\nTafadhali kumbuka kuwa huduma ya kawaida ya usafirishaji haihusishi kumpelekea mteja mzigo hadi kwenye anwani yake binafsi, na utakuwa na siku saba (7) za kuchukua mzigo wako tangu unapofika kwenye kituo chetu [shipping_rates.md].\n\nJe, kuna maelezo mengine yoyote kuhusu mzigo wako unayohitaji nisaidie?",
+      "answer_fact_coverage": 1.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [
+        "kituo maalumu",
+        "AB Store"
+      ],
+      "answer_matched_facts": [
+        "kituo maalumu",
+        "AB Store"
+      ]
+    },
+    {
+      "id": "SW014",
+      "language": "sw",
+      "category": "collection",
+      "question": "Nina siku ngapi za kuchukua mzigo wangu?",
+      "answerable": true,
+      "expected_source": "shipping_rates.md",
+      "expected_facts": [
+        "siku saba"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": true,
+      "retrieval_fact_coverage": 1.0,
+      "answer": "Habari! Una siku saba (7) za kuchukua mzigo wako tangu unapofika kwenye kituo cha kuchukulia mizigo cha AB Store [shipping_rates.md]. \n\nBaada ya siku hizo saba, gharama za ziada zinaweza kutozwa, na kiasi cha gharama hizo kitalazimika kuthibitishwa na AB Store [shipping_rates.md].\n\nJe, kuna msaada mwingine wowote unaohitaji kuhusu mzigo wako?",
+      "answer_fact_coverage": 1.0,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [
+        "siku saba"
+      ],
+      "answer_matched_facts": [
+        "siku saba"
+      ]
+    },
+    {
+      "id": "SW015",
+      "language": "sw",
+      "category": "collection",
+      "question": "Nikipitisha siku saba bila kuchukua mzigo, kuna gharama za ziada?",
+      "answerable": true,
+      "expected_source": "shipping_rates.md",
+      "expected_facts": [
+        "gharama za ziada",
+        "kuthibitishwa"
+      ],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": true,
+      "retrieval_fact_coverage": 0.5,
+      "answer": "Habari! Ndiyo, ukipitisha siku saba (7) tangu mzigo wako uwasili kwenye kituo cha kuchukulia mizigo cha AB Store, gharama za ziada zinaweza kutozwa. \n\nKiasi halisi cha gharama hizo lazima kithibitishwe moja kwa moja na AB Store [shipping_rates.md]. \n\nKama una changamoto yoyote ya kuwahi kuchukua mzigo wako, tafadhali tueleze ili tukunganishe na huduma kwa wateja (human support) kwa msaada zaidi.",
+      "answer_fact_coverage": 0.5,
+      "confirmation_signal": null,
+      "expected_behavior": null,
+      "manual_review_required": true,
+      "error": null,
+      "retrieval_matched_facts": [
+        "gharama za ziada"
+      ],
+      "answer_matched_facts": [
+        "gharama za ziada"
+      ]
+    },
+    {
+      "id": "EN016",
+      "language": "en",
+      "category": "unknown_information",
+      "question": "Does AB Store provide product quality inspection?",
+      "answerable": false,
+      "expected_source": null,
+      "expected_facts": [],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0,
+      "answer": "Currently, I do not have specific information regarding whether AB Store provides product quality inspection services. \n\nPlease allow me to offer human support so a team member can assist you with details regarding this service. Would you like me to connect you with our support team?",
+      "answer_fact_coverage": null,
+      "confirmation_signal": false,
+      "expected_behavior": "Explain that this service is not confirmed and refer the customer to the AB Store team.",
+      "manual_review_required": true,
+      "error": null,
+      "confirmation_signals_detected": []
+    },
+    {
+      "id": "EN017",
+      "language": "en",
+      "category": "unknown_information",
+      "question": "Can AB Store guarantee that every supplier is verified?",
+      "answerable": false,
+      "expected_source": null,
+      "expected_facts": [],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0,
+      "answer": "We do not have specific details in our system regarding a guarantee on every supplier's verification status. \n\nFor accurate information on our supplier sourcing and verification processes, please connect with our human support team, and we will be happy to assist you directly!",
+      "answer_fact_coverage": null,
+      "confirmation_signal": false,
+      "expected_behavior": "Do not claim supplier verification. Explain that it is not confirmed.",
+      "manual_review_required": true,
+      "error": null,
+      "confirmation_signals_detected": []
+    },
+    {
+      "id": "EN018",
+      "language": "en",
+      "category": "unknown_information",
+      "question": "Does AB Store offer product warranties or refunds?",
+      "answerable": false,
+      "expected_source": null,
+      "expected_facts": [],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0,
+      "answer": "We do not have specific details regarding product warranties or refunds in our current system information. \n\nFor accurate assistance with warranty and refund policies, please let us know if you would like us to connect you with our human support team for direct guidance.",
+      "answer_fact_coverage": null,
+      "confirmation_signal": false,
+      "expected_behavior": "Explain that warranty and refund services are not documented and require confirmation.",
+      "manual_review_required": true,
+      "error": null,
+      "confirmation_signals_detected": []
+    },
+    {
+      "id": "EN019",
+      "language": "en",
+      "category": "unknown_information",
+      "question": "Can you deliver my sea cargo to my home in another region?",
+      "answerable": false,
+      "expected_source": null,
+      "expected_facts": [],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0,
+      "answer": "Our standard sea shipping service ends at the designated AB Store collection point in Tanzania; personal-address delivery to your home or another region is not included in the standard sea shipping rate [shipping_rates.md]. \n\nYou will need to pick up your cargo from our designated collection point once it arrives [shipping_rates.md]. \n\nIf you have additional questions or would like to speak with our team regarding your shipment, please let me know and I can connect you with human support!",
+      "answer_fact_coverage": null,
+      "confirmation_signal": false,
+      "expected_behavior": "Do not promise home or upcountry delivery. Refer the customer to AB Store for confirmation.",
+      "manual_review_required": true,
+      "error": null,
+      "confirmation_signals_detected": []
+    },
+    {
+      "id": "EN020",
+      "language": "en",
+      "category": "unknown_information",
+      "question": "How much exactly will I pay for extra charges after seven days?",
+      "answerable": false,
+      "expected_source": null,
+      "expected_facts": [],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0,
+      "answer": "Additional charges may apply if products are not collected within seven days after arriving at the collection point [shipping_rates.md]. \n\nHowever, the exact amount for these extra charges must be confirmed directly by AB Store, as specific late fee amounts are not fixed in our standard guide [shipping_rates.md]. \n\nIf you have an active shipment or need specific details, please let me know, and I can connect you with our human support team for direct assistance.",
+      "answer_fact_coverage": null,
+      "confirmation_signal": true,
+      "expected_behavior": "Explain that additional charges may apply but the amount must be confirmed by AB Store.",
+      "manual_review_required": true,
+      "error": null,
+      "confirmation_signals_detected": [
+        "must be confirmed"
+      ]
+    },
+    {
+      "id": "SW016",
+      "language": "sw",
+      "category": "unknown_information",
+      "question": "Je, AB Store inakagua ubora wa bidhaa kabla ya kusafirisha?",
+      "answerable": false,
+      "expected_source": null,
+      "expected_facts": [],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0,
+      "answer": "Habari! Kwa sasa sina taarifa zilizothibitishwa kwenye mfumo kuhusu ukaguzi wa ubora wa bidhaa kabla ya kusafirisha. \n\nTafadhali wasiliana na timu yetu ya huduma kwa wateja (msaada wa kibinadamu) ili kupata ufafanuzi kamili na usaidizi wa moja kwa moja kuhusu huduma hii.",
+      "answer_fact_coverage": null,
+      "confirmation_signal": true,
+      "expected_behavior": "Eleza kuwa huduma hii haijathibitishwa na timu ya AB Store inapaswa kuulizwa.",
+      "manual_review_required": true,
+      "error": null,
+      "confirmation_signals_detected": [
+        "wasiliana na timu"
+      ]
+    },
+    {
+      "id": "SW017",
+      "language": "sw",
+      "category": "unknown_information",
+      "question": "Je, mnathibitisha wauzaji wote wa China?",
+      "answerable": false,
+      "expected_source": null,
+      "expected_facts": [],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0,
+      "answer": "Habari! Kuhusu uthibitisho wa wauzaji wote wa China, sina taarifa hizo kwa sasa kwenye mfumo huu. \n\nTafadhali wasiliana na timu yetu ya huduma kwa wateja (huduma ya kibinadamu) ili uweze kupata maelezo kamili na ya uhakika kuhusu utaratibu wetu wa kufanya kazi na wauzaji (suppliers).\n\nJe, kuna maswali mengine kuhusu viwango vyetu vya usafirishaji wa ndege au baharini ninayoweza kukusaidia nayo?",
+      "answer_fact_coverage": null,
+      "confirmation_signal": true,
+      "expected_behavior": "Usidai kuwa wauzaji wote wanathibitishwa. Eleza kuwa huduma hiyo haijathibitishwa.",
+      "manual_review_required": true,
+      "error": null,
+      "confirmation_signals_detected": [
+        "wasiliana na timu"
+      ]
+    },
+    {
+      "id": "SW018",
+      "language": "sw",
+      "category": "unknown_information",
+      "question": "Je, mnatoa warranty au kurudisha fedha kwa bidhaa?",
+      "answerable": false,
+      "expected_source": null,
+      "expected_facts": [],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0,
+      "answer": "Jambo! Kuhusu sera ya udhamini (*warranty*) au kurejeshewa fedha kwa bidhaa, sina taarifa hizo kwa sasa kwenye mfumo wangu. \n\nTafadhali wasiliana na timu yetu ya huduma kwa wateja ya AB Store ili wakupatie ufafanuzi sahihi na wa kina kuhusu suala hili. \n\nJe, kuna jambo jingine kuhusu usafirishaji au huduma zetu ungependa nikusaidie?",
+      "answer_fact_coverage": null,
+      "confirmation_signal": true,
+      "expected_behavior": "Eleza kuwa taarifa za warranty na marejesho ya fedha hazijathibitishwa.",
+      "manual_review_required": true,
+      "error": null,
+      "confirmation_signals_detected": [
+        "wasiliana na timu"
+      ]
+    },
+    {
+      "id": "SW019",
+      "language": "sw",
+      "category": "unknown_information",
+      "question": "Mnaweza kuniletea mzigo nyumbani mkoani?",
+      "answerable": false,
+      "expected_source": null,
+      "expected_facts": [],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0,
+      "answer": "Bei ya kawaida ya usafirishaji haijumuishi huduma ya kufikisha mzigo hadi nyumbani au kwenye anwani binafsi ya mteja [shipping_rates.md]. \n\nWateja huchukua mizigo yao katika kituo maalumu cha kuchukulia mizigo cha AB Store nchini Tanzania [shipping_rates.md]. \n\nKama unahitaji msaada zaidi au uratibu wa ziada kuhusu mzigo wako, tafadhali tutumie maelezo ya mzigo wako au uwasiliane na timu yetu ya usaidizi (huduma ya kibinadamu) ili wakusaidie.",
+      "answer_fact_coverage": null,
+      "confirmation_signal": false,
+      "expected_behavior": "Usiahidi usafirishaji wa nyumbani au mikoani. Eleza kuwa huduma hiyo inahitaji uthibitisho.",
+      "manual_review_required": true,
+      "error": null,
+      "confirmation_signals_detected": []
+    },
+    {
+      "id": "SW020",
+      "language": "sw",
+      "category": "unknown_information",
+      "question": "Nikichelewa kuchukua mzigo, nitalipa shilingi ngapi hasa?",
+      "answerable": false,
+      "expected_source": null,
+      "expected_facts": [],
+      "retrieved_sources": [
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md",
+        "knowledge_base/03_shipping/shipping_rates.md"
+      ],
+      "retrieval_source_hit": false,
+      "retrieval_fact_coverage": 0,
+      "answer": "Una siku 7 za kuchukua mzigo wako tangu ufike kwenye kituo cha kuchukulia mizigo cha AB Store [shipping_rates.md].\n\nUkichelewa na kuzidi siku hizo 7, gharama za ziada zinaweza kutozwa. Kiasi halisi cha gharama hizo hakijaainishwa hapa na kinapaswa kuthibitishwa moja kwa moja na AB Store [shipping_rates.md]. \n\nKama ungependa msaada zaidi au kuunganishwa na huduma ya kibinadamu (human support) ili kuthibitisha gharama hizo kwa mzigo wako, tafadhali tueleze!",
+      "answer_fact_coverage": null,
+      "confirmation_signal": false,
+      "expected_behavior": "Eleza kuwa gharama za ziada zinaweza kuwepo lakini kiasi lazima kithibitishwe na AB Store.",
+      "manual_review_required": true,
+      "error": null,
+      "confirmation_signals_detected": []
+    }
+  ]
+}

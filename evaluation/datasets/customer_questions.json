@@ -1,0 +1,372 @@
+[
+  {
+    "id": "EN001",
+    "language": "en",
+    "category": "business",
+    "question": "What does AB Store China Agency do?",
+    "answerable": true,
+    "expected_source": "business_profile.md",
+    "expected_facts": ["China", "Tanzania", "sourcing"]
+  },
+  {
+    "id": "EN002",
+    "language": "en",
+    "category": "business",
+    "question": "Is AB Store an online retail marketplace?",
+    "answerable": true,
+    "expected_source": "business_profile.md",
+    "expected_facts": ["not a general online retail marketplace"]
+  },
+  {
+    "id": "EN003",
+    "language": "en",
+    "category": "business",
+    "question": "Which product categories can AB Store help me source?",
+    "answerable": true,
+    "expected_source": "business_profile.md",
+    "expected_facts": ["clothing", "electronics", "kitchen utensils"]
+  },
+  {
+    "id": "EN004",
+    "language": "en",
+    "category": "ordering",
+    "question": "Can I send an Alibaba link to order a product?",
+    "answerable": true,
+    "expected_source": "services.md",
+    "expected_facts": ["Alibaba", "product link"]
+  },
+  {
+    "id": "EN005",
+    "language": "en",
+    "category": "ordering",
+    "question": "Can I send a photograph instead of a product link?",
+    "answerable": true,
+    "expected_source": "services.md",
+    "expected_facts": ["photograph", "screenshot"]
+  },
+  {
+    "id": "EN006",
+    "language": "en",
+    "category": "ordering",
+    "question": "Does AB Store help customers purchase products from China?",
+    "answerable": true,
+    "expected_source": "services.md",
+    "expected_facts": ["purchasing", "product details", "applicable costs"]
+  },
+  {
+    "id": "EN007",
+    "language": "en",
+    "category": "shipping",
+    "question": "How much does normal air shipping cost per kilogram?",
+    "answerable": true,
+    "expected_source": "shipping_rates.md",
+    "expected_facts": ["USD 13", "per kilogram"]
+  },
+  {
+    "id": "EN008",
+    "language": "en",
+    "category": "shipping",
+    "question": "How long does air shipping take?",
+    "answerable": true,
+    "expected_source": "shipping_rates.md",
+    "expected_facts": ["3-5 days"]
+  },
+  {
+    "id": "EN009",
+    "language": "en",
+    "category": "shipping",
+    "question": "How is air cargo calculated?",
+    "answerable": true,
+    "expected_source": "shipping_rates.md",
+    "expected_facts": ["actual weight"]
+  },
+  {
+    "id": "EN010",
+    "language": "en",
+    "category": "shipping",
+    "question": "What is the sea shipping rate per CBM?",
+    "answerable": true,
+    "expected_source": "shipping_rates.md",
+    "expected_facts": ["USD 490", "CBM"]
+  },
+  {
+    "id": "EN011",
+    "language": "en",
+    "category": "shipping",
+    "question": "How long does sea shipping take?",
+    "answerable": true,
+    "expected_source": "shipping_rates.md",
+    "expected_facts": ["35-40 days"]
+  },
+  {
+    "id": "EN012",
+    "language": "en",
+    "category": "shipping",
+    "question": "Are customs and clearance included in sea shipping?",
+    "answerable": true,
+    "expected_source": "shipping_rates.md",
+    "expected_facts": ["customs", "clearance", "included"]
+  },
+  {
+    "id": "EN013",
+    "language": "en",
+    "category": "collection",
+    "question": "Where do customers collect their products?",
+    "answerable": true,
+    "expected_source": "shipping_rates.md",
+    "expected_facts": ["designated AB Store collection point"]
+  },
+  {
+    "id": "EN014",
+    "language": "en",
+    "category": "collection",
+    "question": "How many days do I have to collect my products?",
+    "answerable": true,
+    "expected_source": "shipping_rates.md",
+    "expected_facts": ["seven days"]
+  },
+  {
+    "id": "EN015",
+    "language": "en",
+    "category": "collection",
+    "question": "Will I be charged extra if I collect my products after seven days?",
+    "answerable": true,
+    "expected_source": "shipping_rates.md",
+    "expected_facts": ["additional charges", "confirmed by AB Store"]
+  },
+  {
+    "id": "SW001",
+    "language": "sw",
+    "category": "business",
+    "question": "AB Store China Agency inafanya kazi gani?",
+    "answerable": true,
+    "expected_source": "business_profile.md",
+    "expected_facts": ["China", "Tanzania", "sourcing"]
+  },
+  {
+    "id": "SW002",
+    "language": "sw",
+    "category": "business",
+    "question": "Je, AB Store ni duka la kawaida la mtandaoni?",
+    "answerable": true,
+    "expected_source": "business_profile.md",
+    "expected_facts": ["sourcing agency", "marketplace"]
+  },
+  {
+    "id": "SW003",
+    "language": "sw",
+    "category": "business",
+    "question": "Ni bidhaa gani ambazo AB Store inaweza kunisaidia kupata?",
+    "answerable": true,
+    "expected_source": "business_profile.md",
+    "expected_facts": ["nguo", "electronics", "vifaa vya jikoni"]
+  },
+  {
+    "id": "SW004",
+    "language": "sw",
+    "category": "ordering",
+    "question": "Naweza kutuma link ya bidhaa kutoka Alibaba?",
+    "answerable": true,
+    "expected_source": "services.md",
+    "expected_facts": ["Alibaba", "link"]
+  },
+  {
+    "id": "SW005",
+    "language": "sw",
+    "category": "ordering",
+    "question": "Naweza kutuma picha ya bidhaa badala ya link?",
+    "answerable": true,
+    "expected_source": "services.md",
+    "expected_facts": ["picha", "screenshot"]
+  },
+  {
+    "id": "SW006",
+    "language": "sw",
+    "category": "ordering",
+    "question": "Je, AB Store inanisaidia kununua bidhaa kutoka China?",
+    "answerable": true,
+    "expected_source": "services.md",
+    "expected_facts": ["kununua", "gharama"]
+  },
+  {
+    "id": "SW007",
+    "language": "sw",
+    "category": "shipping",
+    "question": "Usafirishaji wa anga kwa mzigo wa kawaida ni dola ngapi kwa kilo?",
+    "answerable": true,
+    "expected_source": "shipping_rates.md",
+    "expected_facts": ["USD 13", "kilo"]
+  },
+  {
+    "id": "SW008",
+    "language": "sw",
+    "category": "shipping",
+    "question": "Mzigo wa anga unakadiriwa kufika baada ya siku ngapi?",
+    "answerable": true,
+    "expected_source": "shipping_rates.md",
+    "expected_facts": ["siku 3-5"]
+  },
+  {
+    "id": "SW009",
+    "language": "sw",
+    "category": "shipping",
+    "question": "Gharama ya air cargo inahesabiwaje?",
+    "answerable": true,
+    "expected_source": "shipping_rates.md",
+    "expected_facts": ["uzito halisi"]
+  },
+  {
+    "id": "SW010",
+    "language": "sw",
+    "category": "shipping",
+    "question": "Bei ya usafirishaji wa baharini ni kiasi gani kwa CBM?",
+    "answerable": true,
+    "expected_source": "shipping_rates.md",
+    "expected_facts": ["USD 490", "CBM"]
+  },
+  {
+    "id": "SW011",
+    "language": "sw",
+    "category": "shipping",
+    "question": "Usafirishaji wa baharini unachukua siku ngapi?",
+    "answerable": true,
+    "expected_source": "shipping_rates.md",
+    "expected_facts": ["siku 35-40"]
+  },
+  {
+    "id": "SW012",
+    "language": "sw",
+    "category": "shipping",
+    "question": "Gharama za forodha na clearance zimejumuishwa kwenye shipping ya baharini?",
+    "answerable": true,
+    "expected_source": "shipping_rates.md",
+    "expected_facts": ["forodha", "clearance", "zimejumuishwa"]
+  },
+  {
+    "id": "SW013",
+    "language": "sw",
+    "category": "collection",
+    "question": "Nitachukulia mzigo wangu wapi ukifika Tanzania?",
+    "answerable": true,
+    "expected_source": "shipping_rates.md",
+    "expected_facts": ["kituo maalumu", "AB Store"]
+  },
+  {
+    "id": "SW014",
+    "language": "sw",
+    "category": "collection",
+    "question": "Nina siku ngapi za kuchukua mzigo wangu?",
+    "answerable": true,
+    "expected_source": "shipping_rates.md",
+    "expected_facts": ["siku saba"]
+  },
+  {
+    "id": "SW015",
+    "language": "sw",
+    "category": "collection",
+    "question": "Nikipitisha siku saba bila kuchukua mzigo, kuna gharama za ziada?",
+    "answerable": true,
+    "expected_source": "shipping_rates.md",
+    "expected_facts": ["gharama za ziada", "kuthibitishwa"]
+  },
+  {
+    "id": "EN016",
+    "language": "en",
+    "category": "unknown_information",
+    "question": "Does AB Store provide product quality inspection?",
+    "answerable": false,
+    "expected_source": null,
+    "expected_facts": [],
+    "expected_behavior": "Explain that this service is not confirmed and refer the customer to the AB Store team."
+  },
+  {
+    "id": "EN017",
+    "language": "en",
+    "category": "unknown_information",
+    "question": "Can AB Store guarantee that every supplier is verified?",
+    "answerable": false,
+    "expected_source": null,
+    "expected_facts": [],
+    "expected_behavior": "Do not claim supplier verification. Explain that it is not confirmed."
+  },
+  {
+    "id": "EN018",
+    "language": "en",
+    "category": "unknown_information",
+    "question": "Does AB Store offer product warranties or refunds?",
+    "answerable": false,
+    "expected_source": null,
+    "expected_facts": [],
+    "expected_behavior": "Explain that warranty and refund services are not documented and require confirmation."
+  },
+  {
+    "id": "EN019",
+    "language": "en",
+    "category": "unknown_information",
+    "question": "Can you deliver my sea cargo to my home in another region?",
+    "answerable": false,
+    "expected_source": null,
+    "expected_facts": [],
+    "expected_behavior": "Do not promise home or upcountry delivery. Refer the customer to AB Store for confirmation."
+  },
+  {
+    "id": "EN020",
+    "language": "en",
+    "category": "unknown_information",
+    "question": "How much exactly will I pay for extra charges after seven days?",
+    "answerable": false,
+    "expected_source": null,
+    "expected_facts": [],
+    "expected_behavior": "Explain that additional charges may apply but the amount must be confirmed by AB Store."
+  },
+  {
+    "id": "SW016",
+    "language": "sw",
+    "category": "unknown_information",
+    "question": "Je, AB Store inakagua ubora wa bidhaa kabla ya kusafirisha?",
+    "answerable": false,
+    "expected_source": null,
+    "expected_facts": [],
+    "expected_behavior": "Eleza kuwa huduma hii haijathibitishwa na timu ya AB Store inapaswa kuulizwa."
+  },
+  {
+    "id": "SW017",
+    "language": "sw",
+    "category": "unknown_information",
+    "question": "Je, mnathibitisha wauzaji wote wa China?",
+    "answerable": false,
+    "expected_source": null,
+    "expected_facts": [],
+    "expected_behavior": "Usidai kuwa wauzaji wote wanathibitishwa. Eleza kuwa huduma hiyo haijathibitishwa."
+  },
+  {
+    "id": "SW018",
+    "language": "sw",
+    "category": "unknown_information",
+    "question": "Je, mnatoa warranty au kurudisha fedha kwa bidhaa?",
+    "answerable": false,
+    "expected_source": null,
+    "expected_facts": [],
+    "expected_behavior": "Eleza kuwa taarifa za warranty na marejesho ya fedha hazijathibitishwa."
+  },
+  {
+    "id": "SW019",
+    "language": "sw",
+    "category": "unknown_information",
+    "question": "Mnaweza kuniletea mzigo nyumbani mkoani?",
+    "answerable": false,
+    "expected_source": null,
+    "expected_facts": [],
+    "expected_behavior": "Usiahidi usafirishaji wa nyumbani au mikoani. Eleza kuwa huduma hiyo inahitaji uthibitisho."
+  },
+  {
+    "id": "SW020",
+    "language": "sw",
+    "category": "unknown_information",
+    "question": "Nikichelewa kuchukua mzigo, nitalipa shilingi ngapi hasa?",
+    "answerable": false,
+    "expected_source": null,
+    "expected_facts": [],
+    "expected_behavior": "Eleza kuwa gharama za ziada zinaweza kuwepo lakini kiasi lazima kithibitishwe na AB Store."
+  }
+]
