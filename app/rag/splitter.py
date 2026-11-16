@@ -40,13 +40,21 @@ def split_documents(documents, chunk_size=1000, chunk_overlap=100):
                 heading = section.splitlines()[0].replace("## ", "").strip()
                 metadata["section"] = heading
             else:
-                # Preamble / title before the first heading: split it too
-                pieces = _split_text_simple(section, chunk_size, chunk_overlap)
-                for piece in pieces:
-                    chunks.append({
-                        "content": piece,
-                        "metadata": metadata,
-                    })
+                # Ignore document titles, but preserve any real preamble content.
+                preamble_lines = [
+                    line for line in section.splitlines()
+                    if line.strip() and not re.match(r"^#\s+", line.strip())
+                ]
+                preamble = "\n".join(preamble_lines).strip()
+
+                if preamble:
+                    for piece in _split_text_simple(
+                        preamble, chunk_size, chunk_overlap
+                    ):
+                        chunks.append({
+                            "content": piece,
+                            "metadata": metadata,
+                        })
                 continue
 
             if len(section) <= chunk_size:

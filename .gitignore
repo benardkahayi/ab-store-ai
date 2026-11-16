@@ -14,3 +14,9 @@ vector_store/*
 .euron/settings.local.json
 .env.*
 !.env.example
+
+# Local knowledge-base backups
+*.md.bak
+
+# Local vector-store backups
+vector_store_backup_*/
