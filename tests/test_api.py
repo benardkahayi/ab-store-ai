@@ -50,9 +50,23 @@ class TestSupportAPI(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         payload = response.json()
         self.assertTrue(payload["human_support_required"])
+        self.assertEqual(payload["handoff_reason"], "ai_unavailable")
         self.assertEqual(payload["citations"], [])
         self.assertIn("Samahani", payload["answer"])
         self.assertNotIn("LLM provider", payload["answer"])
+
+    def test_support_chat_flags_payment_issue_for_human_support(self):
+        fake_chain = RunnableLambda(lambda inputs, config=None: {
+            "answer": "I cannot verify payments here; please contact human support.",
+            "sources": [],
+        })
+        with patch("app.main.get_conversation_chain", return_value=fake_chain):
+            payload = self.client.post(
+                "/api/support/chat", json={"question": "Nimelipa jana, mzigo wangu uko wapi?", "language": "sw"}
+            ).json()
+
+        self.assertTrue(payload["human_support_required"])
+        self.assertEqual(payload["handoff_reason"], "payment")
 
     def test_support_chat_normalizes_and_validates_language(self):
         fake_chain = RunnableLambda(lambda inputs, config=None: {"answer": f"lang={inputs['language']}", "sources": []})

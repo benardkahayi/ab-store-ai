@@ -13,6 +13,7 @@ from app.rag.memory import create_conversation_chain
 from app.rag.pipeline import create_rag_chain
 from app.rag.splitter import split_documents
 from app.rag.vector_store import create_vector_store
+from app.tools.escalation import detect_handoff_reason
 from app.tools.shipping import calculate_product_quote, validate_shipping_estimate
 
 logger = logging.getLogger("ab_store.api")
@@ -44,6 +45,9 @@ class SupportResponse(BaseModel):
     session_id: str
     language: str
     human_support_required: bool = False
+    # Why human support is needed: payment, refund, complaint, order_status,
+    # human_requested, or ai_unavailable. None when no handoff is needed.
+    handoff_reason: str | None = None
 
 
 class ShippingQuoteRequest(BaseModel):
@@ -130,6 +134,10 @@ FALLBACK_ANSWERS = {
 
 
 def generate_support_reply(question: str, session_id: str = DEFAULT_SESSION_ID, language: str = DEFAULT_LANGUAGE) -> SupportResponse:
+    # Payment, refund, complaint and order-status topics always need a person,
+    # because the assistant has no verified payment or order data.
+    handoff_reason = detect_handoff_reason(question)
+
     try:
         # Step 1: Generate a grounded answer; the session ID selects the conversation history.
         # Citations are the sources retrieved for this answer (follow-ups are rewritten
@@ -149,6 +157,7 @@ def generate_support_reply(question: str, session_id: str = DEFAULT_SESSION_ID, 
             session_id=session_id,
             language=language,
             human_support_required=True,
+            handoff_reason=handoff_reason or "ai_unavailable",
         )
 
     return SupportResponse(
@@ -156,7 +165,8 @@ def generate_support_reply(question: str, session_id: str = DEFAULT_SESSION_ID, 
         citations=citations,
         session_id=session_id,
         language=language,
-        human_support_required=False,
+        human_support_required=handoff_reason is not None,
+        handoff_reason=handoff_reason,
     )
 
 
