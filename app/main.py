@@ -1,9 +1,10 @@
-import os
+import logging
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.config import DEFAULT_LANGUAGE, DEFAULT_SESSION_ID
 from app.rag.hybrid_retriever import create_hybrid_retriever
@@ -14,17 +15,27 @@ from app.rag.splitter import split_documents
 from app.rag.vector_store import create_vector_store
 from app.tools.shipping import calculate_product_quote, validate_shipping_estimate
 
+logger = logging.getLogger("ab_store.api")
+
 app = FastAPI(
     title="AB Store AI Assistant",
     description="AI Customer Support API for AB Store China Agency",
     version="1.0.0"
 )
 
+SupportedLanguage = Literal["en", "sw"]
+
 
 class SupportRequest(BaseModel):
-    question: str = Field(..., min_length=1, description="Customer question")
-    session_id: str = Field(default=DEFAULT_SESSION_ID, description="Session ID")
-    language: str = Field(default=DEFAULT_LANGUAGE, description="Preferred customer language")
+    question: str = Field(..., min_length=1, max_length=2000, description="Customer question")
+    session_id: str = Field(default=DEFAULT_SESSION_ID, min_length=1, max_length=100, description="Session ID")
+    language: SupportedLanguage = Field(default=DEFAULT_LANGUAGE, description="Response language: en or sw")
+
+    @field_validator("language", mode="before")
+    @classmethod
+    def normalize_language(cls, value):
+        # Accept "EN" or " sw " from the website, but still reject unsupported languages.
+        return value.strip().lower() if isinstance(value, str) else value
 
 
 class SupportResponse(BaseModel):
@@ -94,59 +105,66 @@ def get_retriever():
     return create_hybrid_retriever(vector_store, chunks, top_k=RETRIEVAL_TOP_K)
 
 
-def generate_support_reply(question: str, session_id: str = DEFAULT_SESSION_ID, language: str = DEFAULT_LANGUAGE) -> SupportResponse:
-    # Step 1: Reuse the hybrid retriever built from the live knowledge base.
-    retriever = get_retriever()
+@lru_cache(maxsize=1)
+def get_conversation_chain():
+    """Build the conversation chain once so session memory survives between requests.
 
-    # Step 2: Attempt a real generated answer when the API key is configured.
-    if os.getenv("EURI_API_KEY", "").strip():
-        try:
-            rag_chain = create_rag_chain(retriever)
-            conversation_chain = create_conversation_chain(rag_chain)
-            answer_text = conversation_chain.invoke(
-                {
-                    "question": question,
-                    "language": language.strip().lower(),
-                },
-                config={"configurable": {"session_id": session_id}},
-            )
-            citations = []
-            source_docs = retriever.invoke(question)
-            for document in source_docs:
-                source_name = document.metadata.get("filename") or document.metadata.get("source") or "unknown source"
-                citations.append(source_name)
-            return SupportResponse(
-                answer=answer_text,
-                citations=citations,
-                session_id=session_id,
-                language=language,
-                human_support_required=False,
-            )
-        except Exception:
-            # Fall back to grounded retrieval text if the LLM is unavailable.
-            pass
+    Memory is held in process RAM (LangGraph MemorySaver): it is lost on restart
+    and not shared between multiple API workers. Replace with a database-backed
+    checkpointer before production.
+    """
+    return create_conversation_chain(create_rag_chain(get_retriever()))
 
-    # Step 3: Use retrieved evidence directly when the model is unavailable.
-    source_docs = retriever.invoke(question)
+
+# Shown when the AI cannot answer. No support contact details are invented here.
+FALLBACK_ANSWERS = {
+    "en": (
+        "Sorry, I cannot answer your question right now. "
+        "Please use the human support option and the AB Store team will assist you."
+    ),
+    "sw": (
+        "Samahani, siwezi kujibu swali lako kwa sasa. "
+        "Tafadhali tumia chaguo la msaada wa mhudumu na timu ya AB Store itakusaidia."
+    ),
+}
+
+
+def unique_citations(documents) -> list[str]:
     citations = []
-    reference_text = []
-    for document in source_docs:
-        source_name = document.metadata.get("filename") or document.metadata.get("source") or "unknown source"
-        citations.append(source_name)
-        reference_text.append(document.page_content)
+    for document in documents:
+        source = document.metadata.get("filename") or document.metadata.get("source") or "unknown source"
+        if source not in citations:
+            citations.append(source)
+    return citations
 
-    fallback_answer = "I could not verify a live AI answer for this request, but the available AB Store information says: "
-    if reference_text:
-        fallback_answer += " ".join(reference_text[:2])
-    else:
-        fallback_answer += "Please contact the AB Store support team for a verified answer."
+
+def generate_support_reply(question: str, session_id: str = DEFAULT_SESSION_ID, language: str = DEFAULT_LANGUAGE) -> SupportResponse:
+    try:
+        # Step 1: Generate a grounded answer; the session ID selects the conversation history.
+        answer_text = get_conversation_chain().invoke(
+            {"question": question, "language": language},
+            config={"configurable": {"session_id": session_id}},
+        )
+        # Step 2: Cite the sources. Retrieval is deterministic, so this returns the
+        # same chunks the model saw (at the cost of one extra embedding call).
+        citations = unique_citations(get_retriever().invoke(question))
+    except Exception:
+        # Step 3: Never show raw errors or raw knowledge-base text to customers.
+        logger.exception("Support reply failed (session=%s, language=%s)", session_id, language)
+        return SupportResponse(
+            answer=FALLBACK_ANSWERS[language],
+            citations=[],
+            session_id=session_id,
+            language=language,
+            human_support_required=True,
+        )
 
     return SupportResponse(
-        answer=fallback_answer,
+        answer=answer_text,
         citations=citations,
         session_id=session_id,
         language=language,
-        human_support_required=True,
+        human_support_required=False,
     )
 
 
@@ -183,11 +201,14 @@ def support_chat(request: SupportRequest):
 @app.post("/api/shipping/quote", response_model=ShippingQuoteResponse)
 def shipping_quote(request: ShippingQuoteRequest):
     # Step 1: Reuse the deterministic AB Store business logic for pricing.
-    quote = calculate_product_quote(
-        request.unit_price_usd,
-        quantity=request.quantity,
-        shipping_estimate_usd=request.shipping_estimate_usd,
-    )
+    try:
+        quote = calculate_product_quote(
+            request.unit_price_usd,
+            quantity=request.quantity,
+            shipping_estimate_usd=request.shipping_estimate_usd,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from None
 
     # Step 2: Convert Decimal totals into JSON-safe strings for clients.
     return ShippingQuoteResponse(
@@ -200,12 +221,15 @@ def shipping_quote(request: ShippingQuoteRequest):
 @app.post("/api/shipping/estimate", response_model=ShippingEstimateResponse)
 def shipping_estimate(request: ShippingEstimateRequest):
     # Step 1: Validate the shipping method and required measurement input.
-    result = validate_shipping_estimate(
-        method=request.method,
-        estimated_amount_usd=request.estimated_amount_usd,
-        actual_weight_kg=request.actual_weight_kg,
-        volume_cbm=request.volume_cbm,
-    )
+    try:
+        result = validate_shipping_estimate(
+            method=request.method,
+            estimated_amount_usd=request.estimated_amount_usd,
+            actual_weight_kg=request.actual_weight_kg,
+            volume_cbm=request.volume_cbm,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from None
 
     # Step 2: Return the official expected AB Store cost and variance for client review.
     return ShippingEstimateResponse(

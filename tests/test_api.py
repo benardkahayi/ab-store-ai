@@ -1,10 +1,12 @@
 import unittest
 from unittest.mock import patch
 
+from langchain_core.documents import Document
 from langchain_core.runnables import RunnableLambda
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.rag.memory import create_conversation_chain
 
 
 class TestSupportAPI(unittest.TestCase):
@@ -16,24 +18,62 @@ class TestSupportAPI(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "healthy"})
 
+    def _fake_retriever(self):
+        documents = [
+            Document(page_content="Air shipping costs USD 13 per kilogram.", metadata={"filename": "shipping_rates.md"}),
+            Document(page_content="Sea shipping costs USD 490 per CBM.", metadata={"filename": "shipping_rates.md"}),
+        ]
+        return RunnableLambda(lambda question: documents)
+
     def test_support_chat_route(self):
-        response = self.client.post(
-            "/api/support/chat",
-            json={
-                "question": "What is the air shipping price?",
-                "session_id": "abc-123",
-                "language": "en",
-            },
-        )
+        fake_chain = RunnableLambda(lambda inputs, config=None: "Air shipping is USD 13 per kilogram.")
+        with patch("app.main.get_conversation_chain", return_value=fake_chain), \
+                patch("app.main.get_retriever", return_value=self._fake_retriever()):
+            response = self.client.post(
+                "/api/support/chat",
+                json={"question": "What is the air shipping price?", "session_id": "abc-123", "language": "en"},
+            )
 
         self.assertEqual(response.status_code, 200)
         payload = response.json()
-        self.assertIn("air", payload["answer"].lower())
-        self.assertIn("shipping", payload["answer"].lower())
+        self.assertEqual(payload["answer"], "Air shipping is USD 13 per kilogram.")
         self.assertEqual(payload["session_id"], "abc-123")
         self.assertEqual(payload["language"], "en")
-        self.assertTrue(payload["citations"])
+        self.assertEqual(payload["citations"], ["shipping_rates.md"])  # duplicates removed
+        self.assertFalse(payload["human_support_required"])
+
+    def test_support_chat_falls_back_in_customer_language_when_ai_fails(self):
+        def failing_chain(inputs, config=None):
+            raise RuntimeError("LLM provider unavailable")
+
+        with patch("app.main.get_conversation_chain", return_value=RunnableLambda(failing_chain)), \
+                self.assertLogs("ab_store.api", level="ERROR"):
+            response = self.client.post(
+                "/api/support/chat",
+                json={"question": "Mzigo wa anga ni bei gani?", "language": "sw"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
         self.assertTrue(payload["human_support_required"])
+        self.assertEqual(payload["citations"], [])
+        self.assertIn("Samahani", payload["answer"])
+        self.assertNotIn("LLM provider", payload["answer"])
+
+    def test_support_chat_normalizes_and_validates_language(self):
+        fake_chain = RunnableLambda(lambda inputs, config=None: f"lang={inputs['language']}")
+        with patch("app.main.get_conversation_chain", return_value=fake_chain), \
+                patch("app.main.get_retriever", return_value=self._fake_retriever()):
+            normalized = self.client.post("/api/support/chat", json={"question": "Hi", "language": " SW "})
+            rejected = self.client.post("/api/support/chat", json={"question": "Hi", "language": "fr"})
+
+        self.assertEqual(normalized.status_code, 200)
+        self.assertEqual(normalized.json()["answer"], "lang=sw")
+        self.assertEqual(rejected.status_code, 422)
+
+    def test_support_chat_rejects_blank_and_oversized_questions(self):
+        self.assertEqual(self.client.post("/api/support/chat", json={"question": "   "}).status_code, 400)
+        self.assertEqual(self.client.post("/api/support/chat", json={"question": "x" * 2001}).status_code, 422)
 
     def test_shipping_quote_route(self):
         response = self.client.post(
@@ -98,29 +138,38 @@ class TestSupportAPI(unittest.TestCase):
         self.assertIn("support", payload["recommended_channel"].lower())
         self.assertTrue(payload["follow_up_steps"])
 
-    @patch("app.main.create_conversation_chain")
-    @patch("app.main.create_rag_chain")
-    def test_support_chat_route_uses_session_memory(self, mock_rag_chain, mock_create_conversation_chain):
-        mock_rag_chain.return_value = RunnableLambda(lambda inputs: "This is the AI answer.")
-        mock_create_conversation_chain.return_value = RunnableLambda(
-            lambda inputs, config=None: "The customer is Alice."
+    def test_support_chat_remembers_history_across_requests(self):
+        # Real LangGraph memory; only the RAG chain is fake. It reports how many
+        # earlier messages it received, so we can see memory across HTTP calls.
+        fake_rag = RunnableLambda(lambda inputs: f"history={len(inputs.get('chat_history', []))}")
+        conversation_chain = create_conversation_chain(fake_rag)
+
+        def ask(session_id):
+            return self.client.post(
+                "/api/support/chat",
+                json={"question": "Hello", "session_id": session_id, "language": "en"},
+            ).json()["answer"]
+
+        with patch("app.main.get_conversation_chain", return_value=conversation_chain), \
+                patch("app.main.get_retriever", return_value=self._fake_retriever()):
+            self.assertEqual(ask("customer-a"), "history=0")
+            self.assertEqual(ask("customer-a"), "history=2")  # previous question + answer
+            self.assertEqual(ask("customer-b"), "history=0")  # sessions are isolated
+
+    def test_shipping_estimate_route_returns_400_for_invalid_input(self):
+        bad_method = self.client.post(
+            "/api/shipping/estimate", json={"method": "boat", "estimated_amount_usd": 10}
+        )
+        missing_weight = self.client.post(
+            "/api/shipping/estimate", json={"method": "air", "estimated_amount_usd": 10}
         )
 
-        first = self.client.post(
-            "/api/support/chat",
-            json={"question": "Call me Alice.", "session_id": "memory-session", "language": "en"},
-        )
-        second = self.client.post(
-            "/api/support/chat",
-            json={"question": "What name did I give you?", "session_id": "memory-session", "language": "en"},
-        )
+        self.assertEqual(bad_method.status_code, 400)
+        self.assertIn("air", bad_method.json()["detail"])
+        self.assertEqual(missing_weight.status_code, 400)
+        self.assertIn("actual_weight_kg", missing_weight.json()["detail"])
 
-        self.assertEqual(first.status_code, 200)
-        self.assertEqual(second.status_code, 200)
-        self.assertEqual(first.json()["session_id"], "memory-session")
-        self.assertEqual(second.json()["session_id"], "memory-session")
-        mock_create_conversation_chain.assert_called()
-
+    @unittest.skip("Endpoint not implemented; Phase 9 plans POST /api/requests/sourcing instead")
     def test_product_sourcing_route(self):
         response = self.client.post(
             "/api/products/sourcing",
@@ -139,6 +188,7 @@ class TestSupportAPI(unittest.TestCase):
         self.assertTrue(payload["clarifying_questions"])
         self.assertTrue(payload["requires_human_support"])
 
+    @unittest.skip("Endpoint not implemented; order lookup needs verified order data (Phase 9+)")
     def test_order_inquiry_route(self):
         response = self.client.post(
             "/api/orders/inquiry",

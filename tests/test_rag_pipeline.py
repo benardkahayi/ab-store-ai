@@ -50,7 +50,7 @@ class RagPipelineTests(unittest.TestCase):
             self.assertIn("USD 13 per kilogram", messages[0].content)
             self.assertIn("[source: shipping_rates.md]", messages[0].content)
             reference_material = messages[0].content.split(
-                "Retrieved reference material:\n", 1
+                "RETRIEVED REFERENCE MATERIAL:\n", 1
             )[1]
             self.assertNotIn("USD 490 per CBM", reference_material)
             self.assertIn("What is the air shipping rate?", messages[1].content)

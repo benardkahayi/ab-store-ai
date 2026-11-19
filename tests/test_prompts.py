@@ -18,6 +18,7 @@ class RagPromptTests(unittest.TestCase):
         messages = RAG_CHAT_PROMPT.format_messages(
             context=context,
             question="How much is air shipping?",
+            language="en",
         )
 
         self.assertIn("[source: shipping_rates.md]", messages[0].content)
