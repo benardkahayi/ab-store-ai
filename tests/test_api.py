@@ -158,42 +158,6 @@ class TestSupportAPI(unittest.TestCase):
         self.assertEqual(missing_weight.status_code, 400)
         self.assertIn("actual_weight_kg", missing_weight.json()["detail"])
 
-    @unittest.skip("Endpoint not implemented; Phase 9 plans POST /api/requests/sourcing instead")
-    def test_product_sourcing_route(self):
-        response = self.client.post(
-            "/api/products/sourcing",
-            json={
-                "product_name": "USB cable",
-                "quantity": 500,
-                "target_market": "Tanzania",
-                "budget_usd": 1000,
-            },
-        )
-
-        self.assertEqual(response.status_code, 200)
-        payload = response.json()
-        self.assertEqual(payload["status"], "needs_details")
-        self.assertIn("USB cable", payload["summary"].lower())
-        self.assertTrue(payload["clarifying_questions"])
-        self.assertTrue(payload["requires_human_support"])
-
-    @unittest.skip("Endpoint not implemented; order lookup needs verified order data (Phase 9+)")
-    def test_order_inquiry_route(self):
-        response = self.client.post(
-            "/api/orders/inquiry",
-            json={
-                "order_id": "AB-1122",
-                "customer_email": "buyer@example.com",
-            },
-        )
-
-        self.assertEqual(response.status_code, 200)
-        payload = response.json()
-        self.assertEqual(payload["order_id"], "AB-1122")
-        self.assertEqual(payload["status"], "requires_verification")
-        self.assertIn("support", payload["recommended_channel"].lower())
-        self.assertIn("order", payload["message"].lower())
-
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,17 +1,28 @@
 import logging
 import re
+from contextlib import asynccontextmanager
+from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, HTTPException
-from pydantic import BaseModel, Field, field_validator
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException
+from pydantic import AnyHttpUrl, BaseModel, Field, UrlConstraints, field_validator
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.config import DEFAULT_LANGUAGE, DEFAULT_SESSION_ID
 from app.db.database import get_session
 from app.db.identifiers import normalize_phone
+from app.logging_config import configure_logging
+from app.services.feedback import create_feedback
+from app.services.notifications import (
+    get_notifier,
+    notify_staff,
+    sourcing_request_notification,
+    support_case_notification,
+)
+from app.services.sourcing_requests import STATUS_LABELS, create_sourcing_request, find_sourcing_request
 from app.services.support_cases import create_support_case, is_priority
 from app.rag.hybrid_retriever import create_hybrid_retriever
 from app.rag.loader import load_markdown_documents
@@ -22,12 +33,21 @@ from app.rag.vector_store import create_vector_store
 from app.tools.escalation import detect_handoff_reason
 from app.tools.shipping import calculate_product_quote, validate_shipping_estimate
 
+configure_logging()
 logger = logging.getLogger("ab_store.api")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # Fail at startup (not on the first customer request) if NOTIFIER is misconfigured.
+    get_notifier()
+    yield
+
 
 app = FastAPI(
     title="AB Store AI Assistant",
     description="AI Customer Support API for AB Store China Agency",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan,
 )
 
 SupportedLanguage = Literal["en", "sw"]
@@ -87,22 +107,25 @@ class ShippingEstimateResponse(BaseModel):
     variance_usd: str
 
 
-class HandoffRequest(BaseModel):
+def _not_blank(value: str) -> str:
+    value = value.strip()
+    if not value:
+        raise ValueError("must not be blank")
+    return value
+
+
+class CustomerContact(BaseModel):
+    """Who the customer is. Shared by handoffs and sourcing requests."""
+
     name: str = Field(..., min_length=1, max_length=120, description="Customer name")
     phone: str = Field(..., min_length=1, max_length=30, description="Phone/WhatsApp number, e.g. 0712345678 or +254712345678")
     email: str | None = Field(default=None, max_length=254, description="Optional email")
-    reason: SupportCaseReason = Field(default="other", description="Use handoff_reason from the chat response")
-    summary: str = Field(..., min_length=1, max_length=2000, description="What the customer needs help with")
-    session_id: str | None = Field(default=None, max_length=100, description="Chat session, so staff can see the conversation")
     language: SupportedLanguage = Field(default=DEFAULT_LANGUAGE)
 
-    @field_validator("name", "summary")
+    @field_validator("name")
     @classmethod
-    def not_blank(cls, value: str) -> str:
-        value = value.strip()
-        if not value:
-            raise ValueError("must not be blank")
-        return value
+    def name_not_blank(cls, value: str) -> str:
+        return _not_blank(value)
 
     @field_validator("phone")
     @classmethod
@@ -123,6 +146,98 @@ class HandoffRequest(BaseModel):
     @classmethod
     def normalize_language(cls, value):
         return value.strip().lower() if isinstance(value, str) else value
+
+
+class HandoffRequest(CustomerContact):
+    reason: SupportCaseReason = Field(default="other", description="Use handoff_reason from the chat response")
+    summary: str = Field(..., min_length=1, max_length=2000, description="What the customer needs help with")
+    session_id: str | None = Field(default=None, max_length=100, description="Chat session, so staff can see the conversation")
+
+    @field_validator("summary")
+    @classmethod
+    def summary_not_blank(cls, value: str) -> str:
+        return _not_blank(value)
+
+
+ProductLink = Annotated[AnyHttpUrl, UrlConstraints(max_length=2000, allowed_schemes=["http", "https"])]
+
+
+class SourcingRequestCreate(CustomerContact):
+    product_description: str = Field(
+        ..., min_length=1, max_length=4000,
+        description="What the customer wants: product name, specifications, colours, sizes",
+    )
+    product_links: list[ProductLink] = Field(
+        default_factory=list, max_length=10, description="Alibaba, 1688 or other supplier links"
+    )
+    quantity: int | None = Field(default=None, gt=0, le=1_000_000)
+    shipping_preference: Literal["air", "sea", "undecided"] = "undecided"
+    notes: str | None = Field(default=None, max_length=2000, description="Anything else the team should know")
+
+    @field_validator("product_description")
+    @classmethod
+    def description_not_blank(cls, value: str) -> str:
+        return _not_blank(value)
+
+    @field_validator("notes")
+    @classmethod
+    def empty_notes_to_none(cls, value: str | None) -> str | None:
+        return (value or "").strip() or None
+
+
+class SourcingRequestCreated(BaseModel):
+    reference: str
+    status: str
+    status_label: str
+    message: str
+
+
+class SourcingLookup(BaseModel):
+    reference: str = Field(..., min_length=1, max_length=16)
+    phone: str = Field(..., min_length=1, max_length=30)
+    language: SupportedLanguage = Field(default=DEFAULT_LANGUAGE)
+
+    @field_validator("language", mode="before")
+    @classmethod
+    def normalize_language(cls, value):
+        return value.strip().lower() if isinstance(value, str) else value
+
+
+class SourcingRequestStatus(BaseModel):
+    # Customer-facing view: never includes staff notes.
+    reference: str
+    status: str
+    status_label: str
+    product_description: str
+    product_links: list[str]
+    quantity: int | None
+    shipping_preference: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class FeedbackCreate(BaseModel):
+    session_id: str = Field(..., min_length=1, max_length=100, description="Chat session the answer belongs to")
+    helpful: bool = Field(..., description="true = thumbs up, false = thumbs down")
+    comment: str | None = Field(default=None, max_length=1000)
+    question: str | None = Field(default=None, max_length=2000, description="The customer message that was answered")
+    answer: str | None = Field(default=None, max_length=8000, description="The assistant answer being rated")
+    language: SupportedLanguage = Field(default=DEFAULT_LANGUAGE)
+
+    @field_validator("comment", "question", "answer")
+    @classmethod
+    def empty_to_none(cls, value: str | None) -> str | None:
+        return (value or "").strip() or None
+
+    @field_validator("language", mode="before")
+    @classmethod
+    def normalize_language(cls, value):
+        return value.strip().lower() if isinstance(value, str) else value
+
+
+class FeedbackResponse(BaseModel):
+    received: bool
+    message: str
 
 
 class HandoffResponse(BaseModel):
@@ -300,7 +415,11 @@ DATABASE_UNAVAILABLE = {
 
 
 @app.post("/api/support/handoff", response_model=HandoffResponse)
-def support_handoff(request: HandoffRequest, session: Session = Depends(get_session)):
+def support_handoff(
+    request: HandoffRequest,
+    background_tasks: BackgroundTasks,
+    session: Session = Depends(get_session),
+):
     # Step 1: Save the case (and the customer, if new) so staff can follow up.
     try:
         case = create_support_case(
@@ -318,7 +437,17 @@ def support_handoff(request: HandoffRequest, session: Session = Depends(get_sess
         logger.exception("Could not save support case (reason=%s)", request.reason)
         raise HTTPException(status_code=503, detail=DATABASE_UNAVAILABLE[request.language]) from None
 
-    # Step 2: Give the customer a reference, without echoing back their details.
+    # Step 2: Tell staff after the response is sent; a failure never affects the customer.
+    background_tasks.add_task(notify_staff, support_case_notification(
+        reference=case.reference,
+        reason=case.reason,
+        priority=is_priority(case.reason),
+        customer_name=case.customer.name,
+        customer_phone=case.customer.phone,
+        summary=case.summary,
+    ))
+
+    # Step 3: Give the customer a reference, without echoing back their details.
     return HandoffResponse(
         reference=case.reference,
         status=case.status,
@@ -326,3 +455,119 @@ def support_handoff(request: HandoffRequest, session: Session = Depends(get_sess
         priority=is_priority(case.reason),
         message=HANDOFF_CONFIRMATIONS[case.language].format(reference=case.reference),
     )
+
+SOURCING_CONFIRMATIONS = {
+    "en": "Your sourcing request has been received. Your reference number is {reference}. "
+          "The AB Store team will review it and confirm product availability and price. "
+          "Please keep this reference to check the status.",
+    "sw": "Ombi lako la kutafutiwa bidhaa limepokelewa. Namba yako ya kumbukumbu ni {reference}. "
+          "Timu ya AB Store italipitia na kuthibitisha upatikanaji na bei ya bidhaa. "
+          "Tafadhali ihifadhi namba hii ili kufuatilia hali ya ombi lako.",
+}
+
+SOURCING_NOT_FOUND = {
+    "en": "No request was found for this reference and phone number. Please check both and try again.",
+    "sw": "Hakuna ombi lililopatikana kwa namba hii ya kumbukumbu na namba ya simu. Tafadhali hakiki zote mbili na ujaribu tena.",
+}
+
+
+@app.post("/api/requests/sourcing", response_model=SourcingRequestCreated)
+def submit_sourcing_request(
+    request: SourcingRequestCreate,
+    background_tasks: BackgroundTasks,
+    session: Session = Depends(get_session),
+):
+    # Step 1: Save the request (and the customer, if new) for the team to review.
+    try:
+        saved = create_sourcing_request(
+            session,
+            name=request.name,
+            phone=request.phone,
+            email=request.email,
+            product_description=request.product_description,
+            product_links=[str(link) for link in request.product_links],
+            quantity=request.quantity,
+            shipping_preference=request.shipping_preference,
+            customer_notes=request.notes,
+            language=request.language,
+        )
+    except SQLAlchemyError:
+        session.rollback()
+        logger.exception("Could not save sourcing request")
+        raise HTTPException(status_code=503, detail=DATABASE_UNAVAILABLE[request.language]) from None
+
+    # Step 2: Tell staff after the response is sent; a failure never affects the customer.
+    background_tasks.add_task(notify_staff, sourcing_request_notification(
+        reference=saved.reference,
+        customer_name=saved.customer.name,
+        customer_phone=saved.customer.phone,
+        product_description=saved.product_description,
+        quantity=saved.quantity,
+        shipping_preference=saved.shipping_preference,
+        link_count=len(saved.product_links),
+    ))
+
+    # Step 3: Confirm with a reference; no availability or price is promised.
+    return SourcingRequestCreated(
+        reference=saved.reference,
+        status=saved.status,
+        status_label=STATUS_LABELS[saved.language][saved.status],
+        message=SOURCING_CONFIRMATIONS[saved.language].format(reference=saved.reference),
+    )
+
+
+@app.post("/api/requests/lookup", response_model=SourcingRequestStatus)
+def lookup_sourcing_request(lookup: SourcingLookup, session: Session = Depends(get_session)):
+    # POST (not GET) so the phone number never appears in URLs, logs or browser history.
+    not_found = HTTPException(status_code=404, detail=SOURCING_NOT_FOUND[lookup.language])
+    try:
+        phone = normalize_phone(lookup.phone)
+    except ValueError:
+        raise not_found from None  # Same answer as a wrong reference: reveals nothing.
+
+    try:
+        found = find_sourcing_request(session, reference=lookup.reference, phone=phone)
+    except SQLAlchemyError:
+        logger.exception("Could not look up sourcing request")
+        raise HTTPException(status_code=503, detail=DATABASE_UNAVAILABLE[lookup.language]) from None
+    if found is None:
+        raise not_found
+
+    return SourcingRequestStatus(
+        reference=found.reference,
+        status=found.status,
+        status_label=STATUS_LABELS[lookup.language][found.status],
+        product_description=found.product_description,
+        product_links=found.product_links,
+        quantity=found.quantity,
+        shipping_preference=found.shipping_preference,
+        created_at=found.created_at,
+        updated_at=found.updated_at,
+    )
+
+
+FEEDBACK_THANKS = {
+    "en": "Thank you for your feedback.",
+    "sw": "Asante kwa maoni yako.",
+}
+
+
+@app.post("/api/feedback", response_model=FeedbackResponse)
+def submit_feedback(feedback: FeedbackCreate, session: Session = Depends(get_session)):
+    # Ratings measure answer quality over time (Phase 14); they never change customer records.
+    try:
+        create_feedback(
+            session,
+            session_id=feedback.session_id,
+            helpful=feedback.helpful,
+            comment=feedback.comment,
+            question=feedback.question,
+            answer=feedback.answer,
+            language=feedback.language,
+        )
+    except SQLAlchemyError:
+        session.rollback()
+        logger.exception("Could not save feedback")
+        raise HTTPException(status_code=503, detail=DATABASE_UNAVAILABLE[feedback.language]) from None
+
+    return FeedbackResponse(received=True, message=FEEDBACK_THANKS[feedback.language])
