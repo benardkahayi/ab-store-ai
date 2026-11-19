@@ -128,23 +128,6 @@ class TestSupportAPI(unittest.TestCase):
         self.assertEqual(payload["estimated_usd"], "32.50")
         self.assertEqual(payload["variance_usd"], "0.00")
 
-    def test_human_support_handoff_route(self):
-        response = self.client.post(
-            "/api/support/handoff",
-            json={
-                "issue_type": "order_dispute",
-                "customer_email": "customer@example.com",
-                "summary": "Customer is disputing a delayed shipment and payment clarification.",
-            },
-        )
-
-        self.assertEqual(response.status_code, 200)
-        payload = response.json()
-        self.assertEqual(payload["issue_type"], "order_dispute")
-        self.assertEqual(payload["status"], "escalated")
-        self.assertIn("support", payload["recommended_channel"].lower())
-        self.assertTrue(payload["follow_up_steps"])
-
     def test_support_chat_remembers_history_across_requests(self):
         # Real LangGraph memory; only the RAG chain is fake. It reports how many
         # earlier messages it received, so we can see memory across HTTP calls.

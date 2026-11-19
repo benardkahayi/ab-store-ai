@@ -12,7 +12,8 @@ config = context.config
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # Keep loggers created before migrations (e.g. the API's error logger) enabled.
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 from app.db.database import get_database_url  # noqa: E402
 from app.db.models import Base  # noqa: E402

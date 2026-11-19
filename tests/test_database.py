@@ -1,11 +1,7 @@
-import os
 import unittest
-from pathlib import Path
 
-from dotenv import load_dotenv
-from sqlalchemy import create_engine, select
-from sqlalchemy.exc import IntegrityError, OperationalError
-from sqlalchemy.orm import Session
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app.db.identifiers import (
     REFERENCE_ALPHABET,
@@ -14,9 +10,7 @@ from app.db.identifiers import (
     normalize_phone,
 )
 from app.db.models import Customer, SourcingRequest, SupportCase
-
-ROOT = Path(__file__).resolve().parents[1]
-load_dotenv(ROOT / ".env")
+from tests.db_testcase import DatabaseTestCase
 
 
 class PhoneAndReferenceTests(unittest.TestCase):
@@ -49,41 +43,8 @@ class PhoneAndReferenceTests(unittest.TestCase):
             self.assertTrue(set(code) <= set(REFERENCE_ALPHABET))
 
 
-class DatabaseTests(unittest.TestCase):
+class DatabaseTests(DatabaseTestCase):
     """Runs against TEST_DATABASE_URL; every test is rolled back."""
-
-    @classmethod
-    def setUpClass(cls):
-        url = os.getenv("TEST_DATABASE_URL", "").strip()
-        if not url:
-            raise unittest.SkipTest("TEST_DATABASE_URL not set")
-        cls.engine = create_engine(url)
-        try:
-            cls.engine.connect().close()
-        except OperationalError:
-            raise unittest.SkipTest("Test database not reachable; run `docker compose up -d`")
-
-        # Apply migrations so tests use exactly the production schema.
-        from alembic import command
-        from alembic.config import Config
-
-        config = Config(str(ROOT / "alembic.ini"))
-        config.set_main_option("sqlalchemy.url", url.replace("%", "%%"))
-        command.upgrade(config, "head")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.engine.dispose()
-
-    def setUp(self):
-        self.connection = self.engine.connect()
-        self.transaction = self.connection.begin()
-        self.session = Session(bind=self.connection, join_transaction_mode="create_savepoint")
-
-    def tearDown(self):
-        self.session.close()
-        self.transaction.rollback()
-        self.connection.close()
 
     def _customer(self, phone="+255712345678"):
         customer = Customer(name="Amina", phone=phone, preferred_language="sw")

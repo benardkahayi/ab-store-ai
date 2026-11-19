@@ -1,12 +1,18 @@
 import logging
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, Field, field_validator
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from app.config import DEFAULT_LANGUAGE, DEFAULT_SESSION_ID
+from app.db.database import get_session
+from app.db.identifiers import normalize_phone
+from app.services.support_cases import create_support_case, is_priority
 from app.rag.hybrid_retriever import create_hybrid_retriever
 from app.rag.loader import load_markdown_documents
 from app.rag.memory import create_conversation_chain
@@ -25,6 +31,10 @@ app = FastAPI(
 )
 
 SupportedLanguage = Literal["en", "sw"]
+# Must match SUPPORT_CASE_REASONS in app/db/models.py (enforced by the database too).
+SupportCaseReason = Literal[
+    "payment", "refund", "complaint", "order_status", "human_requested", "ai_unavailable", "other"
+]
 
 
 class SupportRequest(BaseModel):
@@ -78,18 +88,50 @@ class ShippingEstimateResponse(BaseModel):
 
 
 class HandoffRequest(BaseModel):
-    issue_type: str = Field(..., min_length=1, description="Category of the customer issue")
-    customer_email: str = Field(..., min_length=1, description="Customer email for follow-up")
-    summary: str = Field(..., min_length=1, description="Issue summary for human support")
+    name: str = Field(..., min_length=1, max_length=120, description="Customer name")
+    phone: str = Field(..., min_length=1, max_length=30, description="Phone/WhatsApp number, e.g. 0712345678 or +254712345678")
+    email: str | None = Field(default=None, max_length=254, description="Optional email")
+    reason: SupportCaseReason = Field(default="other", description="Use handoff_reason from the chat response")
+    summary: str = Field(..., min_length=1, max_length=2000, description="What the customer needs help with")
+    session_id: str | None = Field(default=None, max_length=100, description="Chat session, so staff can see the conversation")
+    language: SupportedLanguage = Field(default=DEFAULT_LANGUAGE)
+
+    @field_validator("name", "summary")
+    @classmethod
+    def not_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("must not be blank")
+        return value
+
+    @field_validator("phone")
+    @classmethod
+    def valid_phone(cls, value: str) -> str:
+        return normalize_phone(value)
+
+    @field_validator("email")
+    @classmethod
+    def valid_email(cls, value: str | None) -> str | None:
+        value = (value or "").strip().lower()
+        if not value:
+            return None
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value):
+            raise ValueError("email is not valid")
+        return value
+
+    @field_validator("language", mode="before")
+    @classmethod
+    def normalize_language(cls, value):
+        return value.strip().lower() if isinstance(value, str) else value
 
 
 class HandoffResponse(BaseModel):
-    issue_type: str
+    # No personal data is echoed back to the client.
+    reference: str
     status: str
-    recommended_channel: str
-    customer_email: str
-    summary: str
-    follow_up_steps: list[str]
+    reason: str
+    priority: bool
+    message: str
 
 
 KNOWLEDGE_BASE_DIR = Path(__file__).resolve().parents[1] / "knowledge_base"
@@ -243,27 +285,44 @@ def shipping_estimate(request: ShippingEstimateRequest):
     )
 
 
+# Confirmation shown to the customer. No reply time is promised.
+HANDOFF_CONFIRMATIONS = {
+    "en": "Your request has been received. Your reference number is {reference}. "
+          "The AB Store team will review it. Please keep this reference for follow-up.",
+    "sw": "Ombi lako limepokelewa. Namba yako ya kumbukumbu ni {reference}. "
+          "Timu ya AB Store italipitia. Tafadhali ihifadhi namba hii kwa ufuatiliaji.",
+}
+
+DATABASE_UNAVAILABLE = {
+    "en": "Sorry, we could not save your request right now. Please try again in a few minutes.",
+    "sw": "Samahani, hatukuweza kuhifadhi ombi lako kwa sasa. Tafadhali jaribu tena baada ya dakika chache.",
+}
+
+
 @app.post("/api/support/handoff", response_model=HandoffResponse)
-def support_handoff(request: HandoffRequest):
-    # Step 1: Route sensitive or unresolved issues to the human support queue.
-    issue_type = request.issue_type.strip().lower()
-    recommended_channel = "human_support_team"
-    if issue_type in {"payment", "refund", "order_dispute", "complaint"}:
-        recommended_channel = "priority_human_support"
+def support_handoff(request: HandoffRequest, session: Session = Depends(get_session)):
+    # Step 1: Save the case (and the customer, if new) so staff can follow up.
+    try:
+        case = create_support_case(
+            session,
+            name=request.name,
+            phone=request.phone,
+            email=request.email,
+            reason=request.reason,
+            summary=request.summary,
+            session_id=request.session_id,
+            language=request.language,
+        )
+    except SQLAlchemyError:
+        session.rollback()
+        logger.exception("Could not save support case (reason=%s)", request.reason)
+        raise HTTPException(status_code=503, detail=DATABASE_UNAVAILABLE[request.language]) from None
 
-    # Step 2: Provide a clear checklist for support to follow up with the customer.
-    follow_up_steps = [
-        "Confirm the customer identity and relevant order details securely.",
-        "Review the issue summary and verify any supported evidence or documentation.",
-        "Respond with the next action and timeline for the customer.",
-    ]
-
-    # Step 3: Return a structured escalation payload for dashboards or agent tooling.
+    # Step 2: Give the customer a reference, without echoing back their details.
     return HandoffResponse(
-        issue_type=request.issue_type.strip(),
-        status="escalated",
-        recommended_channel=recommended_channel,
-        customer_email=request.customer_email.strip(),
-        summary=request.summary.strip(),
-        follow_up_steps=follow_up_steps,
+        reference=case.reference,
+        status=case.status,
+        reason=case.reason,
+        priority=is_priority(case.reason),
+        message=HANDOFF_CONFIRMATIONS[case.language].format(reference=case.reference),
     )
