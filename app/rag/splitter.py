@@ -57,7 +57,7 @@ def split_documents(documents, chunk_size=1000, chunk_overlap=100):
                         })
                 continue
 
-            if len(section) <= chunk_size:
+            if len(section) <= chunk_size * 1.5:
                 chunks.append({
                     "content": section,
                     "metadata": metadata,

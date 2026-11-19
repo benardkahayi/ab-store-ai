@@ -248,7 +248,7 @@
     "category": "collection",
     "question": "Nitachukulia mzigo wangu wapi ukifika Tanzania?",
     "answerable": true,
-    "expected_source": "shipping_rates.md",
+    "expected_source": "services.md",
     "expected_facts": ["kituo maalumu", "AB Store"]
   },
   {
@@ -267,7 +267,7 @@
     "question": "Nikipitisha siku saba bila kuchukua mzigo, kuna gharama za ziada?",
     "answerable": true,
     "expected_source": "shipping_rates.md",
-    "expected_facts": ["gharama za ziada", "kuthibitishwa"]
+    "expected_facts": ["gharama za ziada", "kithibitishwe"]
   },
   {
     "id": "EN016",

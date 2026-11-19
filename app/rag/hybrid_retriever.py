@@ -13,6 +13,9 @@ def create_hybrid_retriever(
     vector_store,
     documents,
     top_k: int = 3,
+    # Candidates each method contributes before fusion. Measured 2026-11-19 with
+    # evaluation/retrieval_eval.py on a 14-chunk KB: 4 scored best; 6-10 let
+    # weak BM25 matches outrank correct chunks. Re-measure as the KB grows.
     candidate_k: int = 4,
     vector_weight: float = 0.3,
     bm25_weight: float = 0.7,

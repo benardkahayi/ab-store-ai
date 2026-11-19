@@ -1,11 +1,17 @@
+import sys
 from collections import Counter
+from pathlib import Path
 
-from app.rag.loader import load_markdown_documents
-from app.rag.splitter import split_documents
-from app.rag.vector_store import index_documents
+# Allow running as `python scripts/index_knowledge_base.py` from any directory.
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from app.rag.loader import load_markdown_documents  # noqa: E402
+from app.rag.splitter import split_documents  # noqa: E402
+from app.rag.vector_store import index_documents  # noqa: E402
 
 
-KNOWLEDGE_BASE = "knowledge_base"
+KNOWLEDGE_BASE = ROOT / "knowledge_base"
 
 
 def main():

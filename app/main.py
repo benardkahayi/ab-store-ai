@@ -1,12 +1,16 @@
 import os
+from functools import lru_cache
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from app.config import DEFAULT_LANGUAGE, DEFAULT_SESSION_ID
+from app.rag.hybrid_retriever import create_hybrid_retriever
+from app.rag.loader import load_markdown_documents
 from app.rag.memory import create_conversation_chain
 from app.rag.pipeline import create_rag_chain
-from app.rag.retriever import create_retriever
+from app.rag.splitter import split_documents
 from app.rag.vector_store import create_vector_store
 from app.tools.shipping import calculate_product_quote, validate_shipping_estimate
 
@@ -73,10 +77,26 @@ class HandoffResponse(BaseModel):
     follow_up_steps: list[str]
 
 
-def generate_support_reply(question: str, session_id: str = DEFAULT_SESSION_ID, language: str = DEFAULT_LANGUAGE) -> SupportResponse:
-    # Step 1: Create the persistent vector-store retriever for the live knowledge base.
+KNOWLEDGE_BASE_DIR = Path(__file__).resolve().parents[1] / "knowledge_base"
+RETRIEVAL_TOP_K = 3
+
+
+@lru_cache(maxsize=1)
+def get_retriever():
+    """Build the hybrid (vector + BM25) retriever once and reuse it.
+
+    BM25 reads chunks from the Markdown files, while vector search reads the
+    ChromaDB index. After editing the knowledge base, run
+    scripts/index_knowledge_base.py and restart the API so both stay in sync.
+    """
     vector_store = create_vector_store()
-    retriever = create_retriever(vector_store, top_k=3)
+    chunks = split_documents(load_markdown_documents(KNOWLEDGE_BASE_DIR))
+    return create_hybrid_retriever(vector_store, chunks, top_k=RETRIEVAL_TOP_K)
+
+
+def generate_support_reply(question: str, session_id: str = DEFAULT_SESSION_ID, language: str = DEFAULT_LANGUAGE) -> SupportResponse:
+    # Step 1: Reuse the hybrid retriever built from the live knowledge base.
+    retriever = get_retriever()
 
     # Step 2: Attempt a real generated answer when the API key is configured.
     if os.getenv("EURI_API_KEY", "").strip():

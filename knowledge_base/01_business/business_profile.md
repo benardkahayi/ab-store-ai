@@ -55,7 +55,7 @@ Maswali ya Wateja:
 ## Product Categories
 
 ### English
-Products may include:
+Product categories AB Store can help customers source from China include:
 - Clothing, shoes and fashion items.
 - Electronics and smart devices.
 - Kitchen utensils.
@@ -63,8 +63,14 @@ Products may include:
 - Watches and accessories.
 - Other products available from Chinese suppliers.
 
+Availability of each product must be confirmed.
+
+Customer Questions:
+- Which product categories can you source?
+- What products can you bring from China?
+
 ### Kiswahili
-Bidhaa ambazo wateja wanaweza kuomba kutafutiwa kutoka China ni pamoja na:
+Aina za bidhaa ambazo AB Store inaweza kumsaidia mteja kupata kutoka China ni pamoja na:
 - Nguo, viatu na bidhaa za mitindo.
 - Vifaa vya kielektroniki na vifaa janja.
 - Vyombo na vifaa vya jikoni.
