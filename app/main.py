@@ -113,7 +113,7 @@ def get_conversation_chain():
     and not shared between multiple API workers. Replace with a database-backed
     checkpointer before production.
     """
-    return create_conversation_chain(create_rag_chain(get_retriever()))
+    return create_conversation_chain(create_rag_chain(get_retriever(), return_sources=True))
 
 
 # Shown when the AI cannot answer. No support contact details are invented here.
@@ -129,25 +129,17 @@ FALLBACK_ANSWERS = {
 }
 
 
-def unique_citations(documents) -> list[str]:
-    citations = []
-    for document in documents:
-        source = document.metadata.get("filename") or document.metadata.get("source") or "unknown source"
-        if source not in citations:
-            citations.append(source)
-    return citations
-
-
 def generate_support_reply(question: str, session_id: str = DEFAULT_SESSION_ID, language: str = DEFAULT_LANGUAGE) -> SupportResponse:
     try:
         # Step 1: Generate a grounded answer; the session ID selects the conversation history.
-        answer_text = get_conversation_chain().invoke(
+        # Citations are the sources retrieved for this answer (follow-ups are rewritten
+        # into standalone questions before retrieval).
+        result = get_conversation_chain().invoke(
             {"question": question, "language": language},
             config={"configurable": {"session_id": session_id}},
         )
-        # Step 2: Cite the sources. Retrieval is deterministic, so this returns the
-        # same chunks the model saw (at the cost of one extra embedding call).
-        citations = unique_citations(get_retriever().invoke(question))
+        answer_text = result["answer"]
+        citations = result["sources"]
     except Exception:
         # Step 3: Never show raw errors or raw knowledge-base text to customers.
         logger.exception("Support reply failed (session=%s, language=%s)", session_id, language)

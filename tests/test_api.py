@@ -1,7 +1,6 @@
 import unittest
 from unittest.mock import patch
 
-from langchain_core.documents import Document
 from langchain_core.runnables import RunnableLambda
 from fastapi.testclient import TestClient
 
@@ -18,17 +17,12 @@ class TestSupportAPI(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "healthy"})
 
-    def _fake_retriever(self):
-        documents = [
-            Document(page_content="Air shipping costs USD 13 per kilogram.", metadata={"filename": "shipping_rates.md"}),
-            Document(page_content="Sea shipping costs USD 490 per CBM.", metadata={"filename": "shipping_rates.md"}),
-        ]
-        return RunnableLambda(lambda question: documents)
-
     def test_support_chat_route(self):
-        fake_chain = RunnableLambda(lambda inputs, config=None: "Air shipping is USD 13 per kilogram.")
-        with patch("app.main.get_conversation_chain", return_value=fake_chain), \
-                patch("app.main.get_retriever", return_value=self._fake_retriever()):
+        fake_chain = RunnableLambda(lambda inputs, config=None: {
+            "answer": "Air shipping is USD 13 per kilogram.",
+            "sources": ["shipping_rates.md"],
+        })
+        with patch("app.main.get_conversation_chain", return_value=fake_chain):
             response = self.client.post(
                 "/api/support/chat",
                 json={"question": "What is the air shipping price?", "session_id": "abc-123", "language": "en"},
@@ -39,7 +33,7 @@ class TestSupportAPI(unittest.TestCase):
         self.assertEqual(payload["answer"], "Air shipping is USD 13 per kilogram.")
         self.assertEqual(payload["session_id"], "abc-123")
         self.assertEqual(payload["language"], "en")
-        self.assertEqual(payload["citations"], ["shipping_rates.md"])  # duplicates removed
+        self.assertEqual(payload["citations"], ["shipping_rates.md"])
         self.assertFalse(payload["human_support_required"])
 
     def test_support_chat_falls_back_in_customer_language_when_ai_fails(self):
@@ -61,9 +55,8 @@ class TestSupportAPI(unittest.TestCase):
         self.assertNotIn("LLM provider", payload["answer"])
 
     def test_support_chat_normalizes_and_validates_language(self):
-        fake_chain = RunnableLambda(lambda inputs, config=None: f"lang={inputs['language']}")
-        with patch("app.main.get_conversation_chain", return_value=fake_chain), \
-                patch("app.main.get_retriever", return_value=self._fake_retriever()):
+        fake_chain = RunnableLambda(lambda inputs, config=None: {"answer": f"lang={inputs['language']}", "sources": []})
+        with patch("app.main.get_conversation_chain", return_value=fake_chain):
             normalized = self.client.post("/api/support/chat", json={"question": "Hi", "language": " SW "})
             rejected = self.client.post("/api/support/chat", json={"question": "Hi", "language": "fr"})
 
@@ -150,8 +143,7 @@ class TestSupportAPI(unittest.TestCase):
                 json={"question": "Hello", "session_id": session_id, "language": "en"},
             ).json()["answer"]
 
-        with patch("app.main.get_conversation_chain", return_value=conversation_chain), \
-                patch("app.main.get_retriever", return_value=self._fake_retriever()):
+        with patch("app.main.get_conversation_chain", return_value=conversation_chain):
             self.assertEqual(ask("customer-a"), "history=0")
             self.assertEqual(ask("customer-a"), "history=2")  # previous question + answer
             self.assertEqual(ask("customer-b"), "history=0")  # sessions are isolated

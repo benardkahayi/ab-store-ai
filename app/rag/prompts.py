@@ -129,6 +129,25 @@ RAG_CHAT_PROMPT = ChatPromptTemplate.from_messages(
 )
 
 
+SEARCH_QUERY_SYSTEM_PROMPT = """Rewrite the customer's latest message as one standalone question for searching the AB Store China Agency knowledge base.
+
+Rules:
+- Use the conversation history to resolve references. Replace words such as "it", "that", "this", "them", "the details", "huo", "hiyo", "hizo" and implied subjects ("And by sea?", "Inachukua muda gani?") with the specific product, service or topic they refer to.
+- Keep the same language as the customer's latest message (English or Kiswahili).
+- Return the message unchanged only if it contains no such references and makes complete sense without the history.
+- Do not answer the question. Do not add facts, numbers or assumptions.
+- Return only the rewritten question, with no explanation."""
+
+
+SEARCH_QUERY_PROMPT = ChatPromptTemplate.from_messages(
+    [
+        ("system", SEARCH_QUERY_SYSTEM_PROMPT),
+        MessagesPlaceholder(variable_name="chat_history"),
+        ("human", "Latest customer message:\n{question}"),
+    ]
+)
+
+
 def format_retrieved_context(documents: Iterable[Document]) -> str:
     references = []
 
