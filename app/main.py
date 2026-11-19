@@ -1,6 +1,7 @@
 import logging
 import os
 import re
+import secrets
 from contextlib import asynccontextmanager
 from datetime import datetime
 from functools import lru_cache
@@ -8,7 +9,8 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from langgraph.checkpoint.memory import MemorySaver
-from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import AnyHttpUrl, BaseModel, Field, UrlConstraints, field_validator
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -43,6 +45,8 @@ logger = logging.getLogger("ab_store.api")
 async def lifespan(_: FastAPI):
     # Fail at startup (not on the first customer request) if NOTIFIER is misconfigured.
     get_notifier()
+    if not os.getenv("WEBSITE_API_KEY", "").strip():
+        logger.warning("WEBSITE_API_KEY not set: /api endpoints accept requests from anyone")
     yield
     close_chat_store()
 
@@ -53,6 +57,24 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+WEBSITE_KEY_HEADER = "X-AB-Store-Key"
+
+
+@app.middleware("http")
+async def require_website_key(request: Request, call_next):
+    """Only the website's PHP relay (which knows WEBSITE_API_KEY) may call /api endpoints.
+
+    The key never reaches browsers: the relay adds it server-side.
+    /health and / stay open for monitoring.
+    """
+    expected = os.getenv("WEBSITE_API_KEY", "").strip()
+    if expected and request.url.path.startswith("/api/"):
+        provided = request.headers.get(WEBSITE_KEY_HEADER, "")
+        # Constant-time comparison, so the key cannot be guessed from response timing.
+        if not secrets.compare_digest(provided.encode(), expected.encode()):
+            return JSONResponse(status_code=401, content={"detail": "Unauthorized"})
+    return await call_next(request)
 
 SupportedLanguage = Literal["en", "sw"]
 # Must match SUPPORT_CASE_REASONS in app/db/models.py (enforced by the database too).

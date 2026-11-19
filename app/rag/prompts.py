@@ -149,11 +149,18 @@ Rules:
 - Return only the rewritten question, with no explanation."""
 
 
+# The history is given as one plain transcript, not as separate chat turns:
+# with separate turns the model confused earlier answers with its own task and
+# wrote long reasoning instead of a question.
 SEARCH_QUERY_PROMPT = ChatPromptTemplate.from_messages(
     [
         ("system", SEARCH_QUERY_SYSTEM_PROMPT),
-        MessagesPlaceholder(variable_name="chat_history"),
-        ("human", "Latest customer message:\n{question}"),
+        (
+            "human",
+            "Conversation so far:\n{transcript}\n\n"
+            "Latest customer message:\n{question}\n\n"
+            "Standalone question:",
+        ),
     ]
 )
 

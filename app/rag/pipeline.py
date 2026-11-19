@@ -1,10 +1,12 @@
+import logging
+import re
 from operator import itemgetter
 
 from langchain_core.documents import Document
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import Runnable, RunnableLambda, RunnablePassthrough
 
-from app.rag.llm import create_chat_model
+from app.rag.llm import create_chat_model, create_query_rewrite_model
 from app.rag.prompts import (
     RAG_CHAT_PROMPT,
     SEARCH_QUERY_PROMPT,
@@ -13,6 +15,10 @@ from app.rag.prompts import (
 
 # Only the most recent turns are needed to resolve "that", "it", "by sea?" etc.
 SEARCH_QUERY_HISTORY_MESSAGES = 6
+# A standalone question is short; anything longer is model rambling, not a query.
+MAX_REWRITE_CHARS = 300
+
+logger = logging.getLogger("ab_store.pipeline")
 
 
 def unique_sources(documents: list[Document]) -> list[str]:
@@ -24,18 +30,41 @@ def unique_sources(documents: list[Document]) -> list[str]:
     return sources
 
 
+def format_transcript(messages: list, max_chars_per_message: int = 300) -> str:
+    """Earlier turns as plain text ("Customer: ..." / "Assistant: ..."), shortened."""
+    lines = []
+    for message in messages[-SEARCH_QUERY_HISTORY_MESSAGES:]:
+        speaker = "Customer" if getattr(message, "type", "") == "human" else "Assistant"
+        text = re.sub(r"\s*\[[^\]\n]+\.md\]", "", str(message.content))  # drop source labels
+        text = " ".join(text.split())
+        if len(text) > max_chars_per_message:
+            text = text[: max_chars_per_message - 1] + "…"
+        lines.append(f"{speaker}: {text}")
+    return "\n".join(lines)
+
+
+def usable_rewrite(rewritten: str, original: str) -> str:
+    """Accept the rewrite only if it looks like one short question; otherwise use the original."""
+    rewritten = rewritten.strip().strip('"').strip()
+    if not rewritten or "\n" in rewritten or len(rewritten) > MAX_REWRITE_CHARS:
+        if rewritten:
+            logger.warning("Discarded unusable query rewrite (%d chars)", len(rewritten))
+        return original
+    return rewritten
+
+
 def create_search_query_chain(model: Runnable) -> Runnable:
     """Return the text used for retrieval.
 
     Without history the customer's question is used as-is (no extra LLM call).
     With history, the LLM rewrites a follow-up into a standalone question so
-    retrieval knows what "that" or "by sea?" refers to. If the rewrite fails or
-    is empty, the original question is used.
+    retrieval knows what "that" or "by sea?" refers to. If the rewrite fails,
+    times out, or is not a single short question, the original is used.
     """
     rewrite = (
         RunnableLambda(lambda x: {
             "question": x["question"],
-            "chat_history": x["chat_history"][-SEARCH_QUERY_HISTORY_MESSAGES:],
+            "transcript": format_transcript(x["chat_history"]),
         })
         | SEARCH_QUERY_PROMPT
         | model
@@ -45,8 +74,7 @@ def create_search_query_chain(model: Runnable) -> Runnable:
     def choose(inputs: dict) -> str:
         if not inputs.get("chat_history"):
             return inputs["question"]
-        rewritten = str(rewrite.invoke(inputs)).strip()
-        return rewritten or inputs["question"]
+        return usable_rewrite(str(rewrite.invoke(inputs)), inputs["question"])
 
     return RunnableLambda(choose)
 
@@ -76,6 +104,7 @@ def create_rag_chain(
     retriever: Runnable,
     chat_model: Runnable | None = None,
     return_sources: bool = False,
+    rewrite_model: Runnable | None = None,
 ) -> Runnable:
     """Answer a question from retrieved knowledge.
 
@@ -83,9 +112,12 @@ def create_rag_chain(
     {"answer": str, "sources": [filenames], "search_query": str}.
     """
     model = chat_model if chat_model is not None else create_chat_model()
+    # Tests inject one fake model for both steps; production uses capped rewrite settings.
+    if rewrite_model is None:
+        rewrite_model = chat_model if chat_model is not None else create_query_rewrite_model()
 
     # Step 3: Generate the answer from the same documents used for citations.
-    chain = _retrieve(retriever, create_search_query_chain(model)) | RunnablePassthrough.assign(
+    chain = _retrieve(retriever, create_search_query_chain(rewrite_model)) | RunnablePassthrough.assign(
         answer=_build_prompt() | model | StrOutputParser()
     )
 
