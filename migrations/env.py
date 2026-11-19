@@ -21,6 +21,20 @@ from app.db.models import Base  # noqa: E402
 # Tables Alembic compares against when autogenerating migrations.
 target_metadata = Base.metadata
 
+from app.rag.chat_store import CHECKPOINT_TABLES  # noqa: E402
+
+
+def include_name(name, type_, parent_names):
+    """Never touch chat-memory tables: they belong to langgraph-checkpoint-postgres.
+
+    Without this, autogenerate would see them as unknown and emit DROP TABLE,
+    deleting every stored conversation.
+    """
+    if type_ == "table":
+        return name not in CHECKPOINT_TABLES
+    return True
+
+
 # Use DATABASE_URL from .env unless a caller (e.g. tests) set a URL explicitly.
 if not config.get_main_option("sqlalchemy.url"):
     # "%" must be escaped because Alembic config values support interpolation.
@@ -48,6 +62,7 @@ def run_migrations_offline() -> None:
     context.configure(
         url=url,
         target_metadata=target_metadata,
+        include_name=include_name,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
     )
@@ -71,7 +86,9 @@ def run_migrations_online() -> None:
 
     with connectable.connect() as connection:
         context.configure(
-            connection=connection, target_metadata=target_metadata
+            connection=connection,
+            target_metadata=target_metadata,
+            include_name=include_name,
         )
 
         with context.begin_transaction():

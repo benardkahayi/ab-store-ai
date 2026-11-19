@@ -1,7 +1,9 @@
 """Store customer ratings of assistant answers."""
 
 import logging
+from datetime import timedelta
 
+from sqlalchemy import func, or_, update
 from sqlalchemy.orm import Session
 
 from app.db.models import Feedback
@@ -36,3 +38,21 @@ def create_feedback(
     session.commit()
     logger.info("Feedback %s saved (helpful=%s)", feedback.id, helpful)
     return feedback
+
+
+def redact_old_feedback(session: Session, days: int) -> int:
+    """Remove chat text (question/answer) from feedback older than `days`; keep the rating.
+
+    Chats are deleted after the retention period, so the copies stored with
+    feedback must go too. Returns the number of rows redacted.
+    """
+    result = session.execute(
+        update(Feedback)
+        .where(
+            Feedback.created_at < func.now() - timedelta(days=days),
+            or_(Feedback.question.is_not(None), Feedback.answer.is_not(None)),
+        )
+        .values(question=None, answer=None)
+    )
+    session.commit()
+    return result.rowcount

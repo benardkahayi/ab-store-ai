@@ -1,4 +1,5 @@
 import logging
+import os
 import re
 from contextlib import asynccontextmanager
 from datetime import datetime
@@ -6,6 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
+from langgraph.checkpoint.memory import MemorySaver
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException
 from pydantic import AnyHttpUrl, BaseModel, Field, UrlConstraints, field_validator
 from sqlalchemy.exc import SQLAlchemyError
@@ -24,6 +26,7 @@ from app.services.notifications import (
 )
 from app.services.sourcing_requests import STATUS_LABELS, create_sourcing_request, find_sourcing_request
 from app.services.support_cases import create_support_case, is_priority
+from app.rag.chat_store import open_chat_store
 from app.rag.hybrid_retriever import create_hybrid_retriever
 from app.rag.loader import load_markdown_documents
 from app.rag.memory import create_conversation_chain
@@ -41,6 +44,7 @@ async def lifespan(_: FastAPI):
     # Fail at startup (not on the first customer request) if NOTIFIER is misconfigured.
     get_notifier()
     yield
+    close_chat_store()
 
 
 app = FastAPI(
@@ -268,13 +272,40 @@ def get_retriever():
 
 @lru_cache(maxsize=1)
 def get_conversation_chain():
-    """Build the conversation chain once so session memory survives between requests.
+    """Build the conversation chain once, with persistent per-session memory."""
+    return create_conversation_chain(
+        create_rag_chain(get_retriever(), return_sources=True),
+        checkpointer=get_chat_checkpointer(),
+    )
 
-    Memory is held in process RAM (LangGraph MemorySaver): it is lost on restart
-    and not shared between multiple API workers. Replace with a database-backed
-    checkpointer before production.
+
+# Pool behind the PostgreSQL chat store; closed on shutdown.
+_chat_store_pool = None
+
+
+@lru_cache(maxsize=1)
+def get_chat_checkpointer():
+    """Chat memory in PostgreSQL, so conversations survive restarts.
+
+    Without DATABASE_URL (e.g. quick local experiments) memory falls back to
+    process RAM and is lost on restart.
     """
-    return create_conversation_chain(create_rag_chain(get_retriever(), return_sources=True))
+    global _chat_store_pool
+    database_url = os.getenv("DATABASE_URL", "").strip()
+    if not database_url:
+        logger.warning("DATABASE_URL not set: chat memory is in RAM and lost on restart")
+        return MemorySaver()
+    saver, _chat_store_pool = open_chat_store(database_url)
+    return saver
+
+
+def close_chat_store() -> None:
+    global _chat_store_pool
+    if _chat_store_pool is not None:
+        _chat_store_pool.close()
+        _chat_store_pool = None
+        get_chat_checkpointer.cache_clear()
+        get_conversation_chain.cache_clear()
 
 
 # Shown when the AI cannot answer. No support contact details are invented here.
