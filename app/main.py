@@ -12,6 +12,7 @@ from app import config
 from app.config import ALLOWED_ORIGINS, DEFAULT_LANGUAGE
 from app.handoff import HandoffStore, email_configured, new_handoff, send_handoff_email
 from app.rag.hybrid_retriever import create_hybrid_retriever
+from app.rag.chat_store import ChatStore
 from app.rag.language import detect_language
 from app.rag.loader import load_markdown_documents
 from app.rag.memory import create_conversation_chain
@@ -144,14 +145,22 @@ def get_retriever():
 
 
 @lru_cache(maxsize=1)
-def get_conversation_chain():
-    """Build the conversation chain once so session memory survives between requests.
+def get_chat_store() -> ChatStore:
+    """SQLite chat memory shared by all requests (survives restarts)."""
+    return ChatStore(config.CHAT_DB_PATH, retention_days=config.CHAT_RETENTION_DAYS)
 
-    Memory is held in process RAM (LangGraph MemorySaver): it is lost on restart
-    and not shared between multiple API workers. Replace with a database-backed
-    checkpointer before production.
+
+@lru_cache(maxsize=1)
+def get_conversation_chain():
+    """Build the conversation chain once; history is saved in SQLite per session.
+
+    With several API servers, each needs to reach the same database file;
+    move to a Postgres checkpointer at that point.
     """
-    return create_conversation_chain(create_rag_chain(get_retriever()))
+    return create_conversation_chain(
+        create_rag_chain(get_retriever()),
+        checkpointer=get_chat_store().saver,
+    )
 
 
 @lru_cache(maxsize=1)
@@ -181,6 +190,14 @@ def unique_citations(documents) -> list[str]:
     return citations
 
 
+def _record_turn(session_id: str) -> None:
+    try:
+        get_chat_store().after_turn(session_id)
+    except Exception:
+        # Housekeeping only: never fail the customer's reply because of it.
+        logger.exception("Chat store housekeeping failed (session=%s)", session_id)
+
+
 def generate_support_reply(question: str, session_id: str, language: str = DEFAULT_LANGUAGE) -> SupportResponse:
     try:
         # Step 1: Generate a grounded answer; the session ID selects the conversation history.
@@ -188,6 +205,8 @@ def generate_support_reply(question: str, session_id: str, language: str = DEFAU
             {"question": question, "language": language},
             config={"configurable": {"session_id": session_id}},
         )
+        # Keep the saved conversation small and mark the session as active.
+        _record_turn(session_id)
         # Step 2: Cite the sources. Retrieval is deterministic, so this returns the
         # same chunks the model saw (at the cost of one extra embedding call).
         citations = unique_citations(get_retriever().invoke(question))

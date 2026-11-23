@@ -42,3 +42,8 @@ SUPPORT_EMAIL = os.getenv("SUPPORT_EMAIL", "").strip()
 # AB Store's USD -> TZS rate, used by the chatbot's currency converter.
 # Keep it the same as knowledge_base/02_orders/payments.md.
 EXCHANGE_RATE_TZS_PER_USD = float(os.getenv("EXCHANGE_RATE_TZS_PER_USD", "2700"))
+
+# Chat memory: conversations are saved here so they survive restarts, and
+# deleted after this many days without a new message.
+CHAT_DB_PATH = os.getenv("CHAT_DB_PATH", "data/chat_memory.db")
+CHAT_RETENTION_DAYS = int(os.getenv("CHAT_RETENTION_DAYS", "30"))
