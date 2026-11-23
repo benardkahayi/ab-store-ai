@@ -5,7 +5,7 @@
 ### English
 AB Store helps customers find products from Chinese suppliers.
 
-Customers can provide a product link, image, screenshot, product name or description.
+Customers can provide a product link, a photograph or image, a screenshot, the product name or a description.
 
 Supported supplier platforms include Alibaba and 1688, as well as other Chinese supplier sources.
 
@@ -71,14 +71,14 @@ Maswali ya Wateja:
 ## Tanzania Collection
 
 ### English
-Customers collect their arrived products at the designated AB Store collection point in Tanzania.
+Customers collect their arrived products at the AB Store collection point at Magari Saba, Dar es Salaam.
 
-The assistant must not promise home delivery or delivery to another region unless the AB Store team confirms that service.
+AB Store also offers delivery within Dar es Salaam, to other regions of Tanzania and outside Tanzania. The delivery cost depends on the destination and must be confirmed by the AB Store team.
 
 ### Kiswahili
-Baada ya bidhaa kufika Tanzania, wateja huzichukua katika kituo maalumu cha kuchukulia mizigo cha AB Store.
+Baada ya bidhaa kufika Tanzania, wateja huzichukua katika kituo cha kuchukulia mizigo cha AB Store kilichopo Magari Saba, Dar es Salaam.
 
-Msaidizi hatakiwi kuahidi huduma ya kupeleka mzigo nyumbani kwa mteja au mkoa mwingine bila uthibitisho kutoka kwa timu ya AB Store.
+AB Store pia inatoa huduma ya delivery ndani ya Dar es Salaam, mikoa mingine ya Tanzania na nje ya Tanzania. Gharama za delivery hutegemea mahali mzigo unapopelekwa na lazima zithibitishwe na timu ya AB Store.
 
 Maswali ya Wateja:
 - Nitachukulia wapi mzigo wangu?
@@ -115,9 +115,7 @@ Do not claim that AB Store provides any of the following unless an approved know
 - Supplier verification.
 - Warehousing or storage.
 - Customs clearance as a separate service.
-- Home delivery.
-- Upcountry delivery.
-- Product warranties or refunds.
+- Product warranties.
 
 When information is unavailable, explain that the AB Store team must confirm it.
 
@@ -127,9 +125,7 @@ Usidai kuwa AB Store inatoa huduma zifuatazo isipokuwa nyaraka rasmi za taarifa 
 - Uhakiki wa wauzaji.
 - Huduma ya kuhifadhi bidhaa ghalani.
 - Huduma ya clearance kama huduma tofauti.
-- Kusafirisha mzigo hadi nyumbani kwa mteja.
-- Kusafirisha mzigo kwenda mikoa mingine.
-- Dhamana ya bidhaa au marejesho ya fedha.
+- Dhamana (warranty) ya bidhaa.
 
 Ikiwa taarifa haipo, mweleze mteja kuwa timu ya AB Store inahitaji kuthibitisha huduma hiyo.
 
@@ -137,5 +133,4 @@ Maswali ya Wateja:
 - Je, mnakagua ubora wa bidhaa?
 - Je, mnathibitisha uaminifu wa supplier?
 - Mna ghala la kuhifadhi bidhaa?
-- Je, mnarudisha fedha bidhaa ikiwa na tatizo?
-- Mna huduma ya delivery hadi nyumbani?
+- Je, bidhaa zina warranty?

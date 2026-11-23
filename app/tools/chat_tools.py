@@ -4,8 +4,11 @@ Each tool wraps the deterministic Decimal logic in app/tools/shipping.py, so
 the model never has to do shipping arithmetic itself.
 """
 
+from decimal import Decimal
+
 from langchain_core.tools import tool
 
+from app import config
 from app.tools.shipping import (
     calculate_air_shipping,
     calculate_cbm,
@@ -69,4 +72,25 @@ def cargo_volume_cbm(
     return {"volume_cbm": f"{volume.normalize():f}"}
 
 
-SHIPPING_TOOLS = [air_shipping_cost, sea_shipping_cost, cargo_volume_cbm]
+@tool
+def usd_to_tzs(amount_usd: float) -> dict[str, str]:
+    """Convert a USD amount to Tanzanian shillings using AB Store's current rate.
+
+    The result is an estimate; the rate for a real payment is confirmed by the
+    AB Store team at the time of payment.
+    """
+    rate = Decimal(str(config.EXCHANGE_RATE_TZS_PER_USD))
+    try:
+        amount = Decimal(str(amount_usd))
+    except ArithmeticError:
+        return _error("amount_usd must be a number")
+    if not amount.is_finite() or amount < 0:
+        return _error("amount_usd must be zero or greater")
+    return {
+        "amount_usd": f"{amount:.2f}",
+        "rate": f"1 USD = {rate:,.0f} TZS",
+        "estimated_tzs": f"{(amount * rate).quantize(Decimal('1')):,}",
+    }
+
+
+SHIPPING_TOOLS = [air_shipping_cost, sea_shipping_cost, cargo_volume_cbm, usd_to_tzs]

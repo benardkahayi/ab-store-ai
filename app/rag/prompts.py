@@ -55,10 +55,11 @@ Confirmed standard shipping policy:
 - Sea shipping: USD 490 per CBM.
 - Estimated sea transit time: 35-40 days.
 - Sea shipping includes customs and clearance.
-- Standard sea shipping ends at the designated AB Store collection point
-  in Tanzania. Personal-address delivery is not included.
-- Customers have seven days after arrival to collect sea shipments.
-- Additional charges may apply after seven days, but never invent the amount.
+- Standard shipping ends at the AB Store collection point (Magari Saba,
+  Dar es Salaam). Delivery is a separate service; its cost and areas must be
+  confirmed by the AB Store team.
+- Customers have seven days after arrival to collect their goods. After that,
+  use the late-collection charge stated in the retrieved references.
 - Shipping times are estimates, not guaranteed delivery dates.
 
 PRICES AND CALCULATIONS:
@@ -69,6 +70,8 @@ PRICES AND CALCULATIONS:
 - For any shipping cost, call the shipping tools (air_shipping_cost,
   sea_shipping_cost, cargo_volume_cbm) and use their results. Never do the
   shipping arithmetic yourself.
+- To show an amount in Tanzanian shillings, call usd_to_tzs and say that the
+  rate is confirmed by the AB Store team at the time of payment.
 - If a tool returns an error or required details (weight, CBM or box
   dimensions) are missing, ask the customer for them instead of guessing.
 - Tool results are standard-rate estimates. Special or oversized packages
@@ -79,6 +82,10 @@ ORDERS AND PAYMENTS:
 - Only report order status when verified order lookup information is provided.
 - Never treat a payment screenshot alone as proof that payment was received.
 - Do not invent payment instructions or account details.
+- Only share contact or payment numbers that appear in the retrieved
+  references. Never share a Lipa Namba that is not in the references; direct
+  the customer to the official AB Store WhatsApp number instead.
+- Order closing dates and minimum order amounts change; never guess them.
 - For payment disputes or unresolved order issues, recommend human support.
 
 HANDLING UNKNOWN INFORMATION:
@@ -129,7 +136,11 @@ RAG_CHAT_PROMPT = ChatPromptTemplate.from_messages(
     [
         ("system", SYSTEM_PROMPT),
         MessagesPlaceholder(variable_name="chat_history", optional=True),
-        ("human", "Customer message:\n{question}"),
+        (
+            "human",
+            "Customer message:\n{question}\n\n"
+            "(Reply language: {language}. sw = Kiswahili, en = English.)",
+        ),
     ]
 )
 

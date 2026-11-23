@@ -1,11 +1,13 @@
 import unittest
+from unittest.mock import patch
 
 from langchain_core.documents import Document
 from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.runnables import RunnableLambda
 
+from app import config
 from app.rag.pipeline import MAX_TOOL_ROUNDS, create_rag_chain
-from app.tools.chat_tools import air_shipping_cost, cargo_volume_cbm, sea_shipping_cost
+from app.tools.chat_tools import air_shipping_cost, cargo_volume_cbm, sea_shipping_cost, usd_to_tzs
 
 
 class ScriptedToolModel:
@@ -39,6 +41,13 @@ class ShippingToolTests(unittest.TestCase):
             "0.4",
         )
 
+    def test_usd_to_tzs_uses_configured_rate(self):
+        with patch.object(config, "EXCHANGE_RATE_TZS_PER_USD", 2700.0):
+            result = usd_to_tzs.invoke({"amount_usd": 130})
+        self.assertEqual(result["estimated_tzs"], "351,000")
+        self.assertEqual(result["rate"], "1 USD = 2,700 TZS")
+        self.assertIn("error", usd_to_tzs.invoke({"amount_usd": -5}))
+
     def test_tools_return_errors_instead_of_raising(self):
         self.assertIn("error", air_shipping_cost.invoke({"actual_weight_kg": 0}))
         self.assertIn("error", cargo_volume_cbm.invoke({"length_cm": -1, "width_cm": 5, "height_cm": 5}))
@@ -55,7 +64,7 @@ class ToolCallingPipelineTests(unittest.TestCase):
         answer = chain.invoke({"question": "How much to ship 10 kg by air?", "language": "en"})
 
         self.assertIn("130.00", answer)
-        self.assertEqual(model.bound_tools, ["air_shipping_cost", "sea_shipping_cost", "cargo_volume_cbm"])
+        self.assertEqual(model.bound_tools, ["air_shipping_cost", "sea_shipping_cost", "cargo_volume_cbm", "usd_to_tzs"])
         tool_result = model.calls[1][-1]
         self.assertIsInstance(tool_result, ToolMessage)
         self.assertEqual(tool_result.tool_call_id, "call-1")

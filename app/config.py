@@ -38,3 +38,7 @@ SMTP_USERNAME = os.getenv("SMTP_USERNAME", "").strip()
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "").strip()
 SMTP_FROM = os.getenv("SMTP_FROM", "").strip()
 SUPPORT_EMAIL = os.getenv("SUPPORT_EMAIL", "").strip()
+
+# AB Store's USD -> TZS rate, used by the chatbot's currency converter.
+# Keep it the same as knowledge_base/02_orders/payments.md.
+EXCHANGE_RATE_TZS_PER_USD = float(os.getenv("EXCHANGE_RATE_TZS_PER_USD", "2700"))

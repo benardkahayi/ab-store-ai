@@ -95,10 +95,10 @@ Maswali ya Wateja:
 ## Service Area
 
 ### English
-AB Store helps customers in Tanzania import products from China.
+AB Store helps customers in Tanzania import products from China. Goods arrive at the AB Store collection point in Dar es Salaam, and AB Store can deliver them to other regions of Tanzania and to destinations outside Tanzania.
 
 ### Kiswahili
-AB Store inahudumia wateja waliopo Tanzania wanaohitaji kutafuta na kuagiza bidhaa kutoka China.
+AB Store inahudumia wateja waliopo Tanzania wanaohitaji kutafuta na kuagiza bidhaa kutoka China. Mizigo hufika kwenye kituo cha AB Store Dar es Salaam, na AB Store inaweza kuipeleka mikoa mingine ya Tanzania na nje ya Tanzania.
 
 Maswali ya Wateja:
 - Je, mnatoa huduma Tanzania?

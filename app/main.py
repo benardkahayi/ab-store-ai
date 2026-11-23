@@ -12,6 +12,7 @@ from app import config
 from app.config import ALLOWED_ORIGINS, DEFAULT_LANGUAGE
 from app.handoff import HandoffStore, email_configured, new_handoff, send_handoff_email
 from app.rag.hybrid_retriever import create_hybrid_retriever
+from app.rag.language import detect_language
 from app.rag.loader import load_markdown_documents
 from app.rag.memory import create_conversation_chain
 from app.rag.pipeline import create_rag_chain
@@ -40,6 +41,9 @@ SupportedLanguage = Literal["en", "sw"]
 
 
 class SupportRequest(BaseModel):
+    # Swagger "Try it out" example: no language, so it is detected from the question.
+    model_config = {"json_schema_extra": {"examples": [{"question": "Namba za malipo ni zipi?"}]}}
+
     question: str = Field(..., min_length=1, max_length=2000, description="Customer question")
     session_id: str | None = Field(
         default=None,
@@ -51,7 +55,10 @@ class SupportRequest(BaseModel):
             "first message; the server creates a new random one."
         ),
     )
-    language: SupportedLanguage = Field(default=DEFAULT_LANGUAGE, description="Response language: en or sw")
+    language: SupportedLanguage | None = Field(
+        default=None,
+        description="Response language: en or sw. Leave it out to detect it from the question.",
+    )
 
     @field_validator("language", mode="before")
     @classmethod
@@ -235,7 +242,8 @@ def support_chat(request: SupportRequest):
         question=request.question,
         # A new conversation gets an unguessable ID so customers never share history.
         session_id=request.session_id or uuid.uuid4().hex,
-        language=request.language,
+        # The website can choose the language; otherwise reply in the customer's language.
+        language=request.language or detect_language(request.question),
     )
 
 

@@ -1,0 +1,1729 @@
+{
+  "timestamp": "2026-11-23T09:34:27.424559+00:00",
+  "top_k": 3,
+  "indexed_chunks": 26,
+  "results": {
+    "vector": {
+      "summary": {
+        "en": {
+          "questions": 26,
+          "hit_rate": 1.0,
+          "mrr": 0.917,
+          "fact_coverage": 1.0
+        },
+        "sw": {
+          "questions": 26,
+          "hit_rate": 0.885,
+          "mrr": 0.737,
+          "fact_coverage": 0.86
+        },
+        "all": {
+          "questions": 52,
+          "hit_rate": 0.942,
+          "mrr": 0.827,
+          "fact_coverage": 0.929
+        }
+      },
+      "questions": [
+        {
+          "id": "EN001",
+          "language": "en",
+          "question": "What does AB Store China Agency do?",
+          "expected_source": "business_profile.md",
+          "retrieved": [
+            "business_profile.md | Business Overview",
+            "business_profile.md | Service Area",
+            "services.md | Product Sourcing"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 3,
+          "facts_total": 3,
+          "missing_facts": []
+        },
+        {
+          "id": "EN002",
+          "language": "en",
+          "question": "Is AB Store an online retail marketplace?",
+          "expected_source": "business_profile.md",
+          "retrieved": [
+            "business_profile.md | Business Overview",
+            "business_profile.md | How Customers Find Products",
+            "ordering_process.md | 3. Commission and Private Supplier Access"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN003",
+          "language": "en",
+          "question": "Which product categories can AB Store help me source?",
+          "expected_source": "business_profile.md",
+          "retrieved": [
+            "business_profile.md | Product Categories",
+            "services.md | Product Sourcing",
+            "business_profile.md | How Customers Find Products"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 3,
+          "facts_total": 3,
+          "missing_facts": []
+        },
+        {
+          "id": "EN004",
+          "language": "en",
+          "question": "Can I send an Alibaba link to order a product?",
+          "expected_source": "services.md",
+          "retrieved": [
+            "business_profile.md | How Customers Find Products",
+            "ordering_process.md | 1. How to Order",
+            "services.md | Product Sourcing"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.3333333333333333,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "EN005",
+          "language": "en",
+          "question": "Can I send a photograph instead of a product link?",
+          "expected_source": "services.md",
+          "retrieved": [
+            "business_profile.md | How Customers Find Products",
+            "services.md | Product Sourcing",
+            "services.md | Customer Assistance"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "EN006",
+          "language": "en",
+          "question": "Does AB Store help customers purchase products from China?",
+          "expected_source": "services.md",
+          "retrieved": [
+            "services.md | Product Sourcing",
+            "services.md | Product Purchasing",
+            "business_profile.md | How Customers Find Products"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 3,
+          "facts_total": 3,
+          "missing_facts": []
+        },
+        {
+          "id": "EN007",
+          "language": "en",
+          "question": "How much does normal air shipping cost per kilogram?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 1. Air Shipping",
+            "shipping_rates.md | 2. Sea Shipping",
+            "services.md | International Shipping"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "EN008",
+          "language": "en",
+          "question": "How long does air shipping take?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 1. Air Shipping",
+            "shipping_rates.md | 2. Sea Shipping",
+            "services.md | International Shipping"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN009",
+          "language": "en",
+          "question": "How is air cargo calculated?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 1. Air Shipping",
+            "shipping_rates.md | 2. Sea Shipping",
+            "services.md | International Shipping"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN010",
+          "language": "en",
+          "question": "What is the sea shipping rate per CBM?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 2. Sea Shipping",
+            "shipping_rates.md | 1. Air Shipping",
+            "services.md | International Shipping"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "EN011",
+          "language": "en",
+          "question": "How long does sea shipping take?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 2. Sea Shipping",
+            "shipping_rates.md | 1. Air Shipping",
+            "services.md | International Shipping"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN012",
+          "language": "en",
+          "question": "Are customs and clearance included in sea shipping?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 2. Sea Shipping",
+            "services.md | International Shipping",
+            "shipping_rates.md | 1. Air Shipping"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 3,
+          "facts_total": 3,
+          "missing_facts": []
+        },
+        {
+          "id": "EN013",
+          "language": "en",
+          "question": "Where do customers collect their products?",
+          "expected_source": "collection_delivery_refunds.md",
+          "retrieved": [
+            "collection_delivery_refunds.md | 1. Collection Point",
+            "services.md | Tanzania Collection",
+            "shipping_rates.md | 3. Collection Period"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN014",
+          "language": "en",
+          "question": "How many days do I have to collect my products?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 3. Collection Period",
+            "collection_delivery_refunds.md | 3. Late Collection Charge",
+            "collection_delivery_refunds.md | 1. Collection Point"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN015",
+          "language": "en",
+          "question": "Will I be charged extra if I collect my products after seven days?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "collection_delivery_refunds.md | 3. Late Collection Charge",
+            "shipping_rates.md | 3. Collection Period",
+            "payments.md | 2. When Customers Pay"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW001",
+          "language": "sw",
+          "question": "AB Store China Agency inafanya kazi gani?",
+          "expected_source": "business_profile.md",
+          "retrieved": [
+            "business_profile.md | Business Overview",
+            "business_profile.md | Service Area",
+            "services.md | Product Sourcing"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 3,
+          "facts_total": 3,
+          "missing_facts": []
+        },
+        {
+          "id": "SW002",
+          "language": "sw",
+          "question": "Je, AB Store ni duka la kawaida la mtandaoni?",
+          "expected_source": "business_profile.md",
+          "retrieved": [
+            "business_profile.md | Service Area",
+            "services.md | Tanzania Collection",
+            "business_profile.md | Business Overview"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW003",
+          "language": "sw",
+          "question": "Ni bidhaa gani ambazo AB Store inaweza kunisaidia kupata?",
+          "expected_source": "business_profile.md",
+          "retrieved": [
+            "business_profile.md | Product Categories",
+            "services.md | Product Purchasing",
+            "business_profile.md | Service Area"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 3,
+          "facts_total": 3,
+          "missing_facts": []
+        },
+        {
+          "id": "SW004",
+          "language": "sw",
+          "question": "Naweza kutuma link ya bidhaa kutoka Alibaba?",
+          "expected_source": "services.md",
+          "retrieved": [
+            "business_profile.md | How Customers Find Products",
+            "services.md | Product Sourcing",
+            "ordering_process.md | 1. How to Order"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW005",
+          "language": "sw",
+          "question": "Naweza kutuma picha ya bidhaa badala ya link?",
+          "expected_source": "services.md",
+          "retrieved": [
+            "business_profile.md | How Customers Find Products",
+            "business_profile.md | Important Information",
+            "services.md | Product Sourcing"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.3333333333333333,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW006",
+          "language": "sw",
+          "question": "Je, AB Store inanisaidia kununua bidhaa kutoka China?",
+          "expected_source": "services.md",
+          "retrieved": [
+            "services.md | Product Sourcing",
+            "services.md | Product Purchasing",
+            "business_profile.md | Product Categories"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW007",
+          "language": "sw",
+          "question": "Usafirishaji wa anga kwa mzigo wa kawaida ni dola ngapi kwa kilo?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 1. Air Shipping",
+            "shipping_rates.md | 2. Sea Shipping",
+            "payments.md | 3. Exchange Rate"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW008",
+          "language": "sw",
+          "question": "Mzigo wa anga unakadiriwa kufika baada ya siku ngapi?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 3. Collection Period",
+            "business_profile.md | Important Information",
+            "services.md | Tanzania Collection"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 0,
+          "facts_total": 1,
+          "missing_facts": [
+            "siku 3-5"
+          ]
+        },
+        {
+          "id": "SW009",
+          "language": "sw",
+          "question": "Gharama ya air cargo inahesabiwaje?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 1. Air Shipping",
+            "shipping_rates.md | 2. Sea Shipping",
+            "services.md | International Shipping"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW010",
+          "language": "sw",
+          "question": "Bei ya usafirishaji wa baharini ni kiasi gani kwa CBM?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 2. Sea Shipping",
+            "services.md | International Shipping",
+            "business_profile.md | Service Area"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW011",
+          "language": "sw",
+          "question": "Usafirishaji wa baharini unachukua siku ngapi?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 2. Sea Shipping",
+            "shipping_rates.md | 1. Air Shipping",
+            "shipping_rates.md | 3. Collection Period"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW012",
+          "language": "sw",
+          "question": "Gharama za forodha na clearance zimejumuishwa kwenye shipping ya baharini?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 2. Sea Shipping",
+            "services.md | International Shipping",
+            "shipping_rates.md | 1. Air Shipping"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 3,
+          "facts_total": 3,
+          "missing_facts": []
+        },
+        {
+          "id": "SW013",
+          "language": "sw",
+          "question": "Nitachukulia mzigo wangu wapi ukifika Tanzania?",
+          "expected_source": "services.md",
+          "retrieved": [
+            "services.md | Tanzania Collection",
+            "business_profile.md | Service Area",
+            "services.md | International Shipping"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW014",
+          "language": "sw",
+          "question": "Nina siku ngapi za kuchukua mzigo wangu?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 3. Collection Period",
+            "business_profile.md | Important Information",
+            "collection_delivery_refunds.md | 3. Late Collection Charge"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW015",
+          "language": "sw",
+          "question": "Nikipitisha siku saba bila kuchukua mzigo, kuna gharama za ziada?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "business_profile.md | Important Information",
+            "shipping_rates.md | 3. Collection Period",
+            "collection_delivery_refunds.md | 2. Delivery"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN018",
+          "language": "en",
+          "question": "Does AB Store offer product warranties or refunds?",
+          "expected_source": "collection_delivery_refunds.md",
+          "retrieved": [
+            "collection_delivery_refunds.md | 4. Refunds and Replacements",
+            "services.md | Services That Require Confirmation",
+            "services.md | Product Purchasing"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "EN019",
+          "language": "en",
+          "question": "Can you deliver my sea cargo to my home in another region?",
+          "expected_source": "collection_delivery_refunds.md",
+          "retrieved": [
+            "shipping_rates.md | 2. Sea Shipping",
+            "collection_delivery_refunds.md | 2. Delivery",
+            "services.md | International Shipping"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN020",
+          "language": "en",
+          "question": "How much exactly will I pay for extra charges after seven days?",
+          "expected_source": "collection_delivery_refunds.md",
+          "retrieved": [
+            "collection_delivery_refunds.md | 3. Late Collection Charge",
+            "shipping_rates.md | 3. Collection Period",
+            "payments.md | 2. When Customers Pay"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW018",
+          "language": "sw",
+          "question": "Je, mnatoa warranty au kurudisha fedha kwa bidhaa?",
+          "expected_source": "collection_delivery_refunds.md",
+          "retrieved": [
+            "business_profile.md | Important Information",
+            "collection_delivery_refunds.md | 4. Refunds and Replacements",
+            "services.md | Services That Require Confirmation"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW019",
+          "language": "sw",
+          "question": "Mnaweza kuniletea mzigo nyumbani mkoani?",
+          "expected_source": "collection_delivery_refunds.md",
+          "retrieved": [
+            "services.md | Tanzania Collection",
+            "business_profile.md | Important Information",
+            "collection_delivery_refunds.md | 2. Delivery"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.3333333333333333,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW020",
+          "language": "sw",
+          "question": "Nikichelewa kuchukua mzigo, nitalipa shilingi ngapi hasa?",
+          "expected_source": "collection_delivery_refunds.md",
+          "retrieved": [
+            "business_profile.md | Important Information",
+            "collection_delivery_refunds.md | 3. Late Collection Charge",
+            "shipping_rates.md | 3. Collection Period"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN021",
+          "language": "en",
+          "question": "How do I place an order with AB Store?",
+          "expected_source": "ordering_process.md",
+          "retrieved": [
+            "ordering_process.md | 1. How to Order",
+            "ordering_process.md | 2. Order Closing Dates and Minimum Order",
+            "ordering_process.md | 3. Commission and Private Supplier Access"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "EN022",
+          "language": "en",
+          "question": "When does the current order close?",
+          "expected_source": "ordering_process.md",
+          "retrieved": [
+            "ordering_process.md | 2. Order Closing Dates and Minimum Order",
+            "payments.md | 2. When Customers Pay",
+            "ordering_process.md | 4. Order Tracking"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN023",
+          "language": "en",
+          "question": "Do you charge a commission?",
+          "expected_source": "ordering_process.md",
+          "retrieved": [
+            "ordering_process.md | 3. Commission and Private Supplier Access",
+            "collection_delivery_refunds.md | 3. Late Collection Charge",
+            "payments.md | 2. When Customers Pay"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "EN024",
+          "language": "en",
+          "question": "How can I track my order?",
+          "expected_source": "ordering_process.md",
+          "retrieved": [
+            "ordering_process.md | 4. Order Tracking",
+            "ordering_process.md | 1. How to Order",
+            "payments.md | 2. When Customers Pay"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "EN025",
+          "language": "en",
+          "question": "How do I pay AB Store?",
+          "expected_source": "payments.md",
+          "retrieved": [
+            "payments.md | 1. Payment Method",
+            "payments.md | 2. When Customers Pay",
+            "ordering_process.md | 3. Commission and Private Supplier Access"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN026",
+          "language": "en",
+          "question": "Do I pay shipping before or after my goods arrive?",
+          "expected_source": "payments.md",
+          "retrieved": [
+            "payments.md | 2. When Customers Pay",
+            "shipping_rates.md | 1. Air Shipping",
+            "services.md | International Shipping"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN027",
+          "language": "en",
+          "question": "What exchange rate do you use?",
+          "expected_source": "payments.md",
+          "retrieved": [
+            "payments.md | 3. Exchange Rate",
+            "shipping_rates.md | 1. Air Shipping",
+            "payments.md | 2. When Customers Pay"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN028",
+          "language": "en",
+          "question": "What is AB Store's WhatsApp number?",
+          "expected_source": "contact.md",
+          "retrieved": [
+            "contact.md | 1. Official Contacts",
+            "payments.md | 1. Payment Method",
+            "collection_delivery_refunds.md | 4. Refunds and Replacements"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW021",
+          "language": "sw",
+          "question": "Vipi utaratibu ukoje?",
+          "expected_source": "ordering_process.md",
+          "retrieved": [
+            "business_profile.md | Important Information",
+            "ordering_process.md | 1. How to Order",
+            "collection_delivery_refunds.md | 1. Collection Point"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW022",
+          "language": "sw",
+          "question": "Order unafunga lini?",
+          "expected_source": "ordering_process.md",
+          "retrieved": [
+            "ordering_process.md | 2. Order Closing Dates and Minimum Order",
+            "business_profile.md | Important Information",
+            "ordering_process.md | 1. How to Order"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW023",
+          "language": "sw",
+          "question": "Mnatoza kamisheni?",
+          "expected_source": "ordering_process.md",
+          "retrieved": [
+            "business_profile.md | Important Information",
+            "services.md | Tanzania Collection",
+            "services.md | Services That Require Confirmation"
+          ],
+          "hit": false,
+          "reciprocal_rank": 0.0,
+          "facts_found": 0,
+          "facts_total": 1,
+          "missing_facts": [
+            "kamisheni"
+          ]
+        },
+        {
+          "id": "SW024",
+          "language": "sw",
+          "question": "Vipi mzigo wangu ushafika?",
+          "expected_source": "ordering_process.md",
+          "retrieved": [
+            "business_profile.md | Important Information",
+            "services.md | Tanzania Collection",
+            "business_profile.md | Product Categories"
+          ],
+          "hit": false,
+          "reciprocal_rank": 0.0,
+          "facts_found": 0,
+          "facts_total": 2,
+          "missing_facts": [
+            "dashboard",
+            "order ID"
+          ]
+        },
+        {
+          "id": "SW025",
+          "language": "sw",
+          "question": "Namba za malipo ni zipi?",
+          "expected_source": "payments.md",
+          "retrieved": [
+            "payments.md | 1. Payment Method",
+            "payments.md | 3. Exchange Rate",
+            "business_profile.md | Important Information"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW026",
+          "language": "sw",
+          "question": "Namna ya malipo ikoje?",
+          "expected_source": "payments.md",
+          "retrieved": [
+            "payments.md | 1. Payment Method",
+            "collection_delivery_refunds.md | 1. Collection Point",
+            "services.md | Tanzania Collection"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW027",
+          "language": "sw",
+          "question": "Dola moja ni shilingi ngapi?",
+          "expected_source": "payments.md",
+          "retrieved": [
+            "payments.md | 3. Exchange Rate",
+            "payments.md | 1. Payment Method",
+            "business_profile.md | Important Information"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW028",
+          "language": "sw",
+          "question": "Mzigo umekaa muda mrefu sijaupata.",
+          "expected_source": "ordering_process.md",
+          "retrieved": [
+            "business_profile.md | Important Information",
+            "services.md | Tanzania Collection",
+            "shipping_rates.md | 3. Collection Period"
+          ],
+          "hit": false,
+          "reciprocal_rank": 0.0,
+          "facts_found": 0,
+          "facts_total": 2,
+          "missing_facts": [
+            "WhatsApp",
+            "order ID"
+          ]
+        }
+      ]
+    },
+    "hybrid": {
+      "summary": {
+        "en": {
+          "questions": 26,
+          "hit_rate": 1.0,
+          "mrr": 0.859,
+          "fact_coverage": 1.0
+        },
+        "sw": {
+          "questions": 26,
+          "hit_rate": 1.0,
+          "mrr": 0.878,
+          "fact_coverage": 1.0
+        },
+        "all": {
+          "questions": 52,
+          "hit_rate": 1.0,
+          "mrr": 0.869,
+          "fact_coverage": 1.0
+        }
+      },
+      "questions": [
+        {
+          "id": "EN001",
+          "language": "en",
+          "question": "What does AB Store China Agency do?",
+          "expected_source": "business_profile.md",
+          "retrieved": [
+            "business_profile.md | Business Overview",
+            "ordering_process.md | 2. Order Closing Dates and Minimum Order",
+            "payments.md | 3. Exchange Rate"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 3,
+          "facts_total": 3,
+          "missing_facts": []
+        },
+        {
+          "id": "EN002",
+          "language": "en",
+          "question": "Is AB Store an online retail marketplace?",
+          "expected_source": "business_profile.md",
+          "retrieved": [
+            "business_profile.md | Business Overview",
+            "payments.md | 3. Exchange Rate",
+            "services.md | Services That Require Confirmation"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN003",
+          "language": "en",
+          "question": "Which product categories can AB Store help me source?",
+          "expected_source": "business_profile.md",
+          "retrieved": [
+            "business_profile.md | Product Categories",
+            "business_profile.md | How Customers Find Products",
+            "business_profile.md | Business Overview"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 3,
+          "facts_total": 3,
+          "missing_facts": []
+        },
+        {
+          "id": "EN004",
+          "language": "en",
+          "question": "Can I send an Alibaba link to order a product?",
+          "expected_source": "services.md",
+          "retrieved": [
+            "ordering_process.md | 1. How to Order",
+            "business_profile.md | How Customers Find Products",
+            "services.md | Product Sourcing"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.3333333333333333,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "EN005",
+          "language": "en",
+          "question": "Can I send a photograph instead of a product link?",
+          "expected_source": "services.md",
+          "retrieved": [
+            "services.md | Product Sourcing",
+            "business_profile.md | How Customers Find Products",
+            "ordering_process.md | 1. How to Order"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "EN006",
+          "language": "en",
+          "question": "Does AB Store help customers purchase products from China?",
+          "expected_source": "services.md",
+          "retrieved": [
+            "business_profile.md | Service Area",
+            "services.md | Product Purchasing",
+            "business_profile.md | Business Overview"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 3,
+          "facts_total": 3,
+          "missing_facts": []
+        },
+        {
+          "id": "EN007",
+          "language": "en",
+          "question": "How much does normal air shipping cost per kilogram?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 1. Air Shipping",
+            "payments.md | 2. When Customers Pay",
+            "services.md | International Shipping"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "EN008",
+          "language": "en",
+          "question": "How long does air shipping take?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "services.md | International Shipping",
+            "shipping_rates.md | 1. Air Shipping",
+            "payments.md | 2. When Customers Pay"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN009",
+          "language": "en",
+          "question": "How is air cargo calculated?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "services.md | International Shipping",
+            "shipping_rates.md | 1. Air Shipping",
+            "payments.md | 2. When Customers Pay"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN010",
+          "language": "en",
+          "question": "What is the sea shipping rate per CBM?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 2. Sea Shipping",
+            "payments.md | 2. When Customers Pay",
+            "services.md | International Shipping"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "EN011",
+          "language": "en",
+          "question": "How long does sea shipping take?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "services.md | International Shipping",
+            "shipping_rates.md | 2. Sea Shipping",
+            "payments.md | 2. When Customers Pay"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN012",
+          "language": "en",
+          "question": "Are customs and clearance included in sea shipping?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 2. Sea Shipping",
+            "services.md | International Shipping",
+            "payments.md | 2. When Customers Pay"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 3,
+          "facts_total": 3,
+          "missing_facts": []
+        },
+        {
+          "id": "EN013",
+          "language": "en",
+          "question": "Where do customers collect their products?",
+          "expected_source": "collection_delivery_refunds.md",
+          "retrieved": [
+            "collection_delivery_refunds.md | 1. Collection Point",
+            "shipping_rates.md | 3. Collection Period",
+            "services.md | Tanzania Collection"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN014",
+          "language": "en",
+          "question": "How many days do I have to collect my products?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 3. Collection Period",
+            "collection_delivery_refunds.md | 1. Collection Point",
+            "collection_delivery_refunds.md | 3. Late Collection Charge"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN015",
+          "language": "en",
+          "question": "Will I be charged extra if I collect my products after seven days?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "collection_delivery_refunds.md | 3. Late Collection Charge",
+            "shipping_rates.md | 3. Collection Period",
+            "payments.md | 2. When Customers Pay"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW001",
+          "language": "sw",
+          "question": "AB Store China Agency inafanya kazi gani?",
+          "expected_source": "business_profile.md",
+          "retrieved": [
+            "business_profile.md | Business Overview",
+            "business_profile.md | Service Area",
+            "business_profile.md | Product Categories"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 3,
+          "facts_total": 3,
+          "missing_facts": []
+        },
+        {
+          "id": "SW002",
+          "language": "sw",
+          "question": "Je, AB Store ni duka la kawaida la mtandaoni?",
+          "expected_source": "business_profile.md",
+          "retrieved": [
+            "business_profile.md | Business Overview",
+            "services.md | Services That Require Confirmation",
+            "shipping_rates.md | 2. Sea Shipping"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW003",
+          "language": "sw",
+          "question": "Ni bidhaa gani ambazo AB Store inaweza kunisaidia kupata?",
+          "expected_source": "business_profile.md",
+          "retrieved": [
+            "business_profile.md | Product Categories",
+            "services.md | Customer Assistance",
+            "business_profile.md | Business Overview"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 3,
+          "facts_total": 3,
+          "missing_facts": []
+        },
+        {
+          "id": "SW004",
+          "language": "sw",
+          "question": "Naweza kutuma link ya bidhaa kutoka Alibaba?",
+          "expected_source": "services.md",
+          "retrieved": [
+            "business_profile.md | How Customers Find Products",
+            "services.md | Product Sourcing",
+            "services.md | Product Purchasing"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW005",
+          "language": "sw",
+          "question": "Naweza kutuma picha ya bidhaa badala ya link?",
+          "expected_source": "services.md",
+          "retrieved": [
+            "business_profile.md | How Customers Find Products",
+            "services.md | Product Sourcing",
+            "services.md | Customer Assistance"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW006",
+          "language": "sw",
+          "question": "Je, AB Store inanisaidia kununua bidhaa kutoka China?",
+          "expected_source": "services.md",
+          "retrieved": [
+            "services.md | Product Purchasing",
+            "business_profile.md | Service Area",
+            "business_profile.md | Business Overview"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW007",
+          "language": "sw",
+          "question": "Usafirishaji wa anga kwa mzigo wa kawaida ni dola ngapi kwa kilo?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 1. Air Shipping",
+            "shipping_rates.md | 2. Sea Shipping",
+            "payments.md | 3. Exchange Rate"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW008",
+          "language": "sw",
+          "question": "Mzigo wa anga unakadiriwa kufika baada ya siku ngapi?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 3. Collection Period",
+            "collection_delivery_refunds.md | 3. Late Collection Charge",
+            "shipping_rates.md | 1. Air Shipping"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW009",
+          "language": "sw",
+          "question": "Gharama ya air cargo inahesabiwaje?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "services.md | International Shipping",
+            "shipping_rates.md | 1. Air Shipping",
+            "payments.md | 2. When Customers Pay"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW010",
+          "language": "sw",
+          "question": "Bei ya usafirishaji wa baharini ni kiasi gani kwa CBM?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 2. Sea Shipping",
+            "services.md | International Shipping",
+            "payments.md | 2. When Customers Pay"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW011",
+          "language": "sw",
+          "question": "Usafirishaji wa baharini unachukua siku ngapi?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 2. Sea Shipping",
+            "shipping_rates.md | 3. Collection Period",
+            "services.md | International Shipping"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW012",
+          "language": "sw",
+          "question": "Gharama za forodha na clearance zimejumuishwa kwenye shipping ya baharini?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 2. Sea Shipping",
+            "services.md | International Shipping",
+            "services.md | Services That Require Confirmation"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 3,
+          "facts_total": 3,
+          "missing_facts": []
+        },
+        {
+          "id": "SW013",
+          "language": "sw",
+          "question": "Nitachukulia mzigo wangu wapi ukifika Tanzania?",
+          "expected_source": "services.md",
+          "retrieved": [
+            "services.md | Tanzania Collection",
+            "collection_delivery_refunds.md | 1. Collection Point",
+            "ordering_process.md | 4. Order Tracking"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW014",
+          "language": "sw",
+          "question": "Nina siku ngapi za kuchukua mzigo wangu?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "shipping_rates.md | 3. Collection Period",
+            "collection_delivery_refunds.md | 3. Late Collection Charge",
+            "shipping_rates.md | 2. Sea Shipping"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW015",
+          "language": "sw",
+          "question": "Nikipitisha siku saba bila kuchukua mzigo, kuna gharama za ziada?",
+          "expected_source": "shipping_rates.md",
+          "retrieved": [
+            "collection_delivery_refunds.md | 3. Late Collection Charge",
+            "shipping_rates.md | 3. Collection Period",
+            "collection_delivery_refunds.md | 2. Delivery"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN018",
+          "language": "en",
+          "question": "Does AB Store offer product warranties or refunds?",
+          "expected_source": "collection_delivery_refunds.md",
+          "retrieved": [
+            "collection_delivery_refunds.md | 4. Refunds and Replacements",
+            "services.md | Services That Require Confirmation",
+            "ordering_process.md | 2. Order Closing Dates and Minimum Order"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "EN019",
+          "language": "en",
+          "question": "Can you deliver my sea cargo to my home in another region?",
+          "expected_source": "collection_delivery_refunds.md",
+          "retrieved": [
+            "services.md | International Shipping",
+            "collection_delivery_refunds.md | 2. Delivery",
+            "ordering_process.md | 4. Order Tracking"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN020",
+          "language": "en",
+          "question": "How much exactly will I pay for extra charges after seven days?",
+          "expected_source": "collection_delivery_refunds.md",
+          "retrieved": [
+            "collection_delivery_refunds.md | 3. Late Collection Charge",
+            "shipping_rates.md | 3. Collection Period",
+            "payments.md | 2. When Customers Pay"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW018",
+          "language": "sw",
+          "question": "Je, mnatoa warranty au kurudisha fedha kwa bidhaa?",
+          "expected_source": "collection_delivery_refunds.md",
+          "retrieved": [
+            "collection_delivery_refunds.md | 4. Refunds and Replacements",
+            "services.md | Services That Require Confirmation",
+            "business_profile.md | Important Information"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW019",
+          "language": "sw",
+          "question": "Mnaweza kuniletea mzigo nyumbani mkoani?",
+          "expected_source": "collection_delivery_refunds.md",
+          "retrieved": [
+            "business_profile.md | Product Categories",
+            "collection_delivery_refunds.md | 2. Delivery",
+            "services.md | Tanzania Collection"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.5,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW020",
+          "language": "sw",
+          "question": "Nikichelewa kuchukua mzigo, nitalipa shilingi ngapi hasa?",
+          "expected_source": "collection_delivery_refunds.md",
+          "retrieved": [
+            "collection_delivery_refunds.md | 3. Late Collection Charge",
+            "shipping_rates.md | 3. Collection Period",
+            "payments.md | 3. Exchange Rate"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN021",
+          "language": "en",
+          "question": "How do I place an order with AB Store?",
+          "expected_source": "ordering_process.md",
+          "retrieved": [
+            "ordering_process.md | 1. How to Order",
+            "ordering_process.md | 3. Commission and Private Supplier Access",
+            "ordering_process.md | 4. Order Tracking"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "EN022",
+          "language": "en",
+          "question": "When does the current order close?",
+          "expected_source": "ordering_process.md",
+          "retrieved": [
+            "ordering_process.md | 2. Order Closing Dates and Minimum Order",
+            "payments.md | 2. When Customers Pay",
+            "ordering_process.md | 4. Order Tracking"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN023",
+          "language": "en",
+          "question": "Do you charge a commission?",
+          "expected_source": "ordering_process.md",
+          "retrieved": [
+            "ordering_process.md | 3. Commission and Private Supplier Access",
+            "collection_delivery_refunds.md | 3. Late Collection Charge",
+            "collection_delivery_refunds.md | 2. Delivery"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "EN024",
+          "language": "en",
+          "question": "How can I track my order?",
+          "expected_source": "ordering_process.md",
+          "retrieved": [
+            "ordering_process.md | 4. Order Tracking",
+            "ordering_process.md | 1. How to Order",
+            "collection_delivery_refunds.md | 1. Collection Point"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "EN025",
+          "language": "en",
+          "question": "How do I pay AB Store?",
+          "expected_source": "payments.md",
+          "retrieved": [
+            "payments.md | 1. Payment Method",
+            "payments.md | 2. When Customers Pay",
+            "ordering_process.md | 3. Commission and Private Supplier Access"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN026",
+          "language": "en",
+          "question": "Do I pay shipping before or after my goods arrive?",
+          "expected_source": "payments.md",
+          "retrieved": [
+            "payments.md | 2. When Customers Pay",
+            "collection_delivery_refunds.md | 1. Collection Point",
+            "ordering_process.md | 1. How to Order"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN027",
+          "language": "en",
+          "question": "What exchange rate do you use?",
+          "expected_source": "payments.md",
+          "retrieved": [
+            "payments.md | 3. Exchange Rate",
+            "collection_delivery_refunds.md | 2. Delivery",
+            "collection_delivery_refunds.md | 4. Refunds and Replacements"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "EN028",
+          "language": "en",
+          "question": "What is AB Store's WhatsApp number?",
+          "expected_source": "contact.md",
+          "retrieved": [
+            "contact.md | 1. Official Contacts",
+            "payments.md | 1. Payment Method",
+            "ordering_process.md | 3. Commission and Private Supplier Access"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW021",
+          "language": "sw",
+          "question": "Vipi utaratibu ukoje?",
+          "expected_source": "ordering_process.md",
+          "retrieved": [
+            "ordering_process.md | 1. How to Order",
+            "ordering_process.md | 3. Commission and Private Supplier Access",
+            "ordering_process.md | 4. Order Tracking"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW022",
+          "language": "sw",
+          "question": "Order unafunga lini?",
+          "expected_source": "ordering_process.md",
+          "retrieved": [
+            "ordering_process.md | 2. Order Closing Dates and Minimum Order",
+            "payments.md | 2. When Customers Pay",
+            "shipping_rates.md | 3. Collection Period"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW023",
+          "language": "sw",
+          "question": "Mnatoza kamisheni?",
+          "expected_source": "ordering_process.md",
+          "retrieved": [
+            "ordering_process.md | 3. Commission and Private Supplier Access",
+            "business_profile.md | Business Overview",
+            "business_profile.md | How Customers Find Products"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW024",
+          "language": "sw",
+          "question": "Vipi mzigo wangu ushafika?",
+          "expected_source": "ordering_process.md",
+          "retrieved": [
+            "ordering_process.md | 4. Order Tracking",
+            "services.md | Tanzania Collection",
+            "shipping_rates.md | 3. Collection Period"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW025",
+          "language": "sw",
+          "question": "Namba za malipo ni zipi?",
+          "expected_source": "payments.md",
+          "retrieved": [
+            "payments.md | 1. Payment Method",
+            "payments.md | 3. Exchange Rate",
+            "ordering_process.md | 1. How to Order"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        },
+        {
+          "id": "SW026",
+          "language": "sw",
+          "question": "Namna ya malipo ikoje?",
+          "expected_source": "payments.md",
+          "retrieved": [
+            "payments.md | 1. Payment Method",
+            "payments.md | 3. Exchange Rate",
+            "contact.md | 1. Official Contacts"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW027",
+          "language": "sw",
+          "question": "Dola moja ni shilingi ngapi?",
+          "expected_source": "payments.md",
+          "retrieved": [
+            "payments.md | 3. Exchange Rate",
+            "collection_delivery_refunds.md | 3. Late Collection Charge",
+            "business_profile.md | Important Information"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1.0,
+          "facts_found": 1,
+          "facts_total": 1,
+          "missing_facts": []
+        },
+        {
+          "id": "SW028",
+          "language": "sw",
+          "question": "Mzigo umekaa muda mrefu sijaupata.",
+          "expected_source": "ordering_process.md",
+          "retrieved": [
+            "shipping_rates.md | 3. Collection Period",
+            "business_profile.md | Important Information",
+            "ordering_process.md | 4. Order Tracking"
+          ],
+          "hit": true,
+          "reciprocal_rank": 0.3333333333333333,
+          "facts_found": 2,
+          "facts_total": 2,
+          "missing_facts": []
+        }
+      ]
+    }
+  }
+}

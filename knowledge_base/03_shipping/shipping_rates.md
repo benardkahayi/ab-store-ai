@@ -22,7 +22,8 @@
 - Estimated delivery time: 35–40 days.
 - Customs and clearance: Included in the shipping rate.
 - Collection: Customers collect their products from the designated AB Store collection point in Tanzania.
-- Personal-address delivery: Not included in the standard sea shipping rate.
+- Collection point: Magari Saba, Dar es Salaam.
+- Personal-address delivery: Available as a separate service, not included in the standard sea shipping rate.
 
 ### Maswali ya Wateja
 - Usafirishaji wa baharini ni dola ngapi kwa CBM?
@@ -35,14 +36,15 @@
 - Muda wa makadirio ya kufika ni siku 35–40.
 - Gharama za forodha na clearance zimejumuishwa kwenye bei ya usafirishaji.
 - Wateja huchukua mizigo yao katika kituo maalumu cha AB Store nchini Tanzania.
-- Usafirishaji wa mzigo hadi kwenye anwani binafsi ya mteja haujajumuishwa kwenye bei ya kawaida ya usafirishaji wa baharini.
+- Kituo cha kuchukulia mizigo kiko Magari Saba, Dar es Salaam.
+- Huduma ya delivery hadi kwa mteja inapatikana kama huduma tofauti; haijajumuishwa kwenye bei ya kawaida ya usafirishaji wa baharini.
 
 ## 3. Collection Period
 
 ### English
 Customers have seven days after their products arrive at the collection point to collect them.
 
-Additional charges may apply after the seven-day collection period. The applicable amount must be confirmed by AB Store.
+After the seven-day collection period, AB Store charges USD 2 per item for every week the goods remain uncollected.
 
 ### Maswali ya Wateja
 - Mteja ana siku ngapi za kuchukua mzigo?
@@ -52,4 +54,4 @@ Additional charges may apply after the seven-day collection period. The applicab
 ### Kiswahili
 Mteja ana siku saba tangu mzigo wake ufike kwenye kituo cha kuchukulia mizigo cha AB Store ili kuuchukua.
 
-Baada ya siku saba, gharama za ziada zinaweza kutozwa. Kiasi cha gharama hizo lazima kithibitishwe na AB Store.
+Baada ya siku saba, AB Store hutoza USD 2 kwa kila bidhaa kwa kila wiki ambayo mzigo haujachukuliwa.
