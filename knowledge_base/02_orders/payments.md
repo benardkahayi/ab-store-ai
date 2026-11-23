@@ -27,12 +27,12 @@ Screenshot ya malipo peke yake si uthibitisho kuwa malipo yamepokelewa. Timu ya 
 ### English
 - Before the order: the customer pays only the price of the goods.
 - After the goods arrive in Tanzania (or close to the arrival date): the customer pays shipping and any other charges.
-- Shipping costs follow the AB Store shipping rates (air USD 13 per kg, sea USD 490 per CBM).
+- Shipping costs follow AB Store's standard air and sea shipping rates.
 
 ### Kiswahili
 - Kabla ya oda: mteja analipa bei ya bidhaa pekee.
 - Baada ya mzigo kufika Tanzania (au karibu na tarehe ya kufika): mteja analipa gharama za usafirishaji na gharama nyingine.
-- Gharama za usafirishaji zinafuata viwango vya AB Store (anga USD 13 kwa kilo, bahari USD 490 kwa CBM).
+- Gharama za usafirishaji zinafuata viwango vya kawaida vya AB Store vya usafirishaji wa anga na bahari.
 
 ### Maswali ya Wateja
 - Nalipa shipping lini?

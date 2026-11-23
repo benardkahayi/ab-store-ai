@@ -3,8 +3,18 @@ from typing import TypeAlias
 
 
 NumericInput: TypeAlias = Decimal | float | int | str
+# ---------------------------------------------------------------------------
+# AB Store's official rates: the single source of truth in code.
+# When a rate changes, update it here AND in the knowledge base
+# (knowledge_base/03_shipping/shipping_rates.md and the other .md files that
+# mention it). tests/test_rates_consistency.py fails until both match.
+# ---------------------------------------------------------------------------
 AIR_RATE_USD_PER_KG = Decimal("13")
 SEA_RATE_USD_PER_CBM = Decimal("490")
+AIR_TRANSIT_DAYS = "3-5"
+SEA_TRANSIT_DAYS = "35-40"
+FREE_COLLECTION_DAYS = 7
+LATE_COLLECTION_USD_PER_ITEM_PER_WEEK = Decimal("2")
 MONEY_PRECISION = Decimal("0.01")
 
 
@@ -108,4 +118,4 @@ def validate_shipping_estimate(
         "expected_usd": str(expected),
         "estimated_usd": str(estimated),
         "variance_usd": str(variance),
-    }
+    }

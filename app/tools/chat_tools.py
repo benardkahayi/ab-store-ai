@@ -10,6 +10,10 @@ from langchain_core.tools import tool
 
 from app import config
 from app.tools.shipping import (
+    AIR_RATE_USD_PER_KG,
+    AIR_TRANSIT_DAYS,
+    SEA_RATE_USD_PER_CBM,
+    SEA_TRANSIT_DAYS,
     calculate_air_shipping,
     calculate_cbm,
     calculate_sea_shipping,
@@ -22,7 +26,7 @@ def _error(message: str) -> dict[str, str]:
 
 @tool
 def air_shipping_cost(actual_weight_kg: float) -> dict[str, str]:
-    """Calculate the standard AB Store air shipping cost (USD 13 per kg, actual weight).
+    """Calculate the standard AB Store air shipping cost from the actual weight in kg.
 
     Use for normal packages only. Special or oversized packages need a separate
     quotation from AB Store.
@@ -34,15 +38,15 @@ def air_shipping_cost(actual_weight_kg: float) -> dict[str, str]:
     return {
         "method": "air",
         "actual_weight_kg": str(actual_weight_kg),
-        "rate": "USD 13 per kg",
+        "rate": f"USD {AIR_RATE_USD_PER_KG} per kg",
         "estimated_cost_usd": str(cost),
-        "transit_time": "3-5 days (estimate)",
+        "transit_time": f"{AIR_TRANSIT_DAYS} days (estimate)",
     }
 
 
 @tool
 def sea_shipping_cost(volume_cbm: float) -> dict[str, str]:
-    """Calculate the standard AB Store sea shipping cost (USD 490 per CBM).
+    """Calculate the standard AB Store sea shipping cost from the volume in CBM.
 
     Includes customs and clearance; delivery ends at the AB Store collection point.
     If the customer gives box dimensions instead of CBM, call cargo_volume_cbm first.
@@ -54,9 +58,9 @@ def sea_shipping_cost(volume_cbm: float) -> dict[str, str]:
     return {
         "method": "sea",
         "volume_cbm": str(volume_cbm),
-        "rate": "USD 490 per CBM",
+        "rate": f"USD {SEA_RATE_USD_PER_CBM} per CBM",
         "estimated_cost_usd": str(cost),
-        "transit_time": "35-40 days (estimate)",
+        "transit_time": f"{SEA_TRANSIT_DAYS} days (estimate)",
     }
 
 

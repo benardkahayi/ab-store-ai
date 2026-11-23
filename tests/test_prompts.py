@@ -24,9 +24,10 @@ class RagPromptTests(unittest.TestCase):
         self.assertIn("[source: shipping_rates.md]", messages[0].content)
         self.assertIn("USD 13", messages[0].content)
         self.assertIn("Kiswahili", messages[0].content)
-        self.assertIn("USD 490 per CBM", messages[0].content)
+        # Rates come from the knowledge base and tools, not the prompt itself.
+        self.assertNotIn("USD 490", messages[0].content)
         self.assertIn("How much is air shipping?", messages[1].content)
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main()
