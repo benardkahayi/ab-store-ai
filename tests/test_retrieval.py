@@ -23,7 +23,7 @@ def main():
 
     # Step 3: Create a temporary vector database
     # This avoids changing your existing vector_store directory.
-    with TemporaryDirectory() as temp_directory:
+    with TemporaryDirectory(ignore_cleanup_errors=True) as temp_directory:
 
         vector_store = index_documents(
             chunks,

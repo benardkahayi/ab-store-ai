@@ -33,7 +33,7 @@ class RagPipelineTests(unittest.TestCase):
             },
         ]
 
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
             vector_store = index_documents(
                 documents,
                 persist_directory=directory,
@@ -68,7 +68,7 @@ class RagPipelineTests(unittest.TestCase):
             received_prompts.append(prompt_value)
             return AIMessage(content="Air shipping is USD 13 per kilogram [shipping_rates.md].")
 
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
             vector_store = index_documents(
                 documents,
                 persist_directory=directory,
@@ -99,7 +99,7 @@ class RagPipelineTests(unittest.TestCase):
             received_prompts.append(prompt_value.to_messages())
             return AIMessage(content="The air rate is USD 13 per kilogram.")
 
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
             vector_store = index_documents(
                 documents,
                 persist_directory=directory,

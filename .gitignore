@@ -20,3 +20,6 @@ vector_store/*
 
 # Local vector-store backups
 vector_store_backup_*/
+
+# Handoff database
+data/

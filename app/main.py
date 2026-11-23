@@ -1,18 +1,23 @@
 import logging
+import uuid
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field, field_validator
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
-from app.config import DEFAULT_LANGUAGE, DEFAULT_SESSION_ID
+from app import config
+from app.config import ALLOWED_ORIGINS, DEFAULT_LANGUAGE
+from app.handoff import HandoffStore, email_configured, new_handoff, send_handoff_email
 from app.rag.hybrid_retriever import create_hybrid_retriever
 from app.rag.loader import load_markdown_documents
 from app.rag.memory import create_conversation_chain
 from app.rag.pipeline import create_rag_chain
 from app.rag.splitter import split_documents
 from app.rag.vector_store import create_vector_store
+from app.security import enforce_rate_limit, require_api_key
 from app.tools.shipping import calculate_product_quote, validate_shipping_estimate
 
 logger = logging.getLogger("ab_store.api")
@@ -23,12 +28,29 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# Let the AB Store website call the API from the browser.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "X-API-Key"],
+)
+
 SupportedLanguage = Literal["en", "sw"]
 
 
 class SupportRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=2000, description="Customer question")
-    session_id: str = Field(default=DEFAULT_SESSION_ID, min_length=1, max_length=100, description="Session ID")
+    session_id: str | None = Field(
+        default=None,
+        min_length=16,
+        max_length=100,
+        pattern=r"^[A-Za-z0-9_-]+$",
+        description=(
+            "Conversation ID returned by a previous reply. Leave it out on the "
+            "first message; the server creates a new random one."
+        ),
+    )
     language: SupportedLanguage = Field(default=DEFAULT_LANGUAGE, description="Response language: en or sw")
 
     @field_validator("language", mode="before")
@@ -74,17 +96,26 @@ class ShippingEstimateResponse(BaseModel):
 
 
 class HandoffRequest(BaseModel):
-    issue_type: str = Field(..., min_length=1, description="Category of the customer issue")
-    customer_email: str = Field(..., min_length=1, description="Customer email for follow-up")
-    summary: str = Field(..., min_length=1, description="Issue summary for human support")
+    issue_type: str = Field(
+        ..., min_length=1, max_length=50, pattern=r"^[A-Za-z0-9_ -]+$",
+        description="Category of the customer issue, e.g. payment, refund, order_dispute",
+    )
+    customer_email: EmailStr = Field(..., description="Customer email for follow-up")
+    summary: str = Field(..., min_length=1, max_length=2000, description="Issue summary for human support")
+    session_id: str | None = Field(
+        default=None, min_length=16, max_length=100, pattern=r"^[A-Za-z0-9_-]+$",
+        description="Chat session ID, so staff can find the conversation",
+    )
 
 
 class HandoffResponse(BaseModel):
+    handoff_id: str
     issue_type: str
     status: str
     recommended_channel: str
     customer_email: str
     summary: str
+    team_notified_by_email: bool
     follow_up_steps: list[str]
 
 
@@ -116,6 +147,11 @@ def get_conversation_chain():
     return create_conversation_chain(create_rag_chain(get_retriever()))
 
 
+@lru_cache(maxsize=1)
+def get_handoff_store() -> HandoffStore:
+    return HandoffStore(config.HANDOFF_DB_PATH)
+
+
 # Shown when the AI cannot answer. No support contact details are invented here.
 FALLBACK_ANSWERS = {
     "en": (
@@ -138,7 +174,7 @@ def unique_citations(documents) -> list[str]:
     return citations
 
 
-def generate_support_reply(question: str, session_id: str = DEFAULT_SESSION_ID, language: str = DEFAULT_LANGUAGE) -> SupportResponse:
+def generate_support_reply(question: str, session_id: str, language: str = DEFAULT_LANGUAGE) -> SupportResponse:
     try:
         # Step 1: Generate a grounded answer; the session ID selects the conversation history.
         answer_text = get_conversation_chain().invoke(
@@ -184,7 +220,11 @@ def health_check():
     }
 
 
-@app.post("/api/support/chat", response_model=SupportResponse)
+@app.post(
+    "/api/support/chat",
+    response_model=SupportResponse,
+    dependencies=[Depends(require_api_key), Depends(enforce_rate_limit)],
+)
 def support_chat(request: SupportRequest):
     # Step 1: Validate that a question is present before retrieving context.
     if not request.question.strip():
@@ -193,12 +233,13 @@ def support_chat(request: SupportRequest):
     # Step 2: Build and return the support answer with source citations.
     return generate_support_reply(
         question=request.question,
-        session_id=request.session_id,
+        # A new conversation gets an unguessable ID so customers never share history.
+        session_id=request.session_id or uuid.uuid4().hex,
         language=request.language,
     )
 
 
-@app.post("/api/shipping/quote", response_model=ShippingQuoteResponse)
+@app.post("/api/shipping/quote", response_model=ShippingQuoteResponse, dependencies=[Depends(require_api_key)])
 def shipping_quote(request: ShippingQuoteRequest):
     # Step 1: Reuse the deterministic AB Store business logic for pricing.
     try:
@@ -218,7 +259,7 @@ def shipping_quote(request: ShippingQuoteRequest):
     )
 
 
-@app.post("/api/shipping/estimate", response_model=ShippingEstimateResponse)
+@app.post("/api/shipping/estimate", response_model=ShippingEstimateResponse, dependencies=[Depends(require_api_key)])
 def shipping_estimate(request: ShippingEstimateRequest):
     # Step 1: Validate the shipping method and required measurement input.
     try:
@@ -241,27 +282,50 @@ def shipping_estimate(request: ShippingEstimateRequest):
     )
 
 
-@app.post("/api/support/handoff", response_model=HandoffResponse)
-def support_handoff(request: HandoffRequest):
-    # Step 1: Route sensitive or unresolved issues to the human support queue.
-    issue_type = request.issue_type.strip().lower()
-    recommended_channel = "human_support_team"
-    if issue_type in {"payment", "refund", "order_dispute", "complaint"}:
-        recommended_channel = "priority_human_support"
+@app.post(
+    "/api/support/handoff",
+    response_model=HandoffResponse,
+    dependencies=[Depends(require_api_key), Depends(enforce_rate_limit)],
+)
+def support_handoff(request: HandoffRequest, background_tasks: BackgroundTasks):
+    # Step 1: Save the request first, so it is never lost even if email fails.
+    record = new_handoff(
+        issue_type=request.issue_type,
+        customer_email=str(request.customer_email),
+        summary=request.summary,
+        session_id=request.session_id,
+    )
+    store = get_handoff_store()
+    try:
+        store.save(record)
+    except Exception:
+        logger.exception("Could not save handoff")
+        raise HTTPException(
+            status_code=503,
+            detail="Human support is temporarily unavailable. Please try again shortly.",
+        ) from None
 
-    # Step 2: Provide a clear checklist for support to follow up with the customer.
+    # Step 2: Email the AB Store team after the response is sent (if SMTP is configured).
+    email_queued = email_configured()
+    if email_queued:
+        background_tasks.add_task(send_handoff_email, record, store)
+    else:
+        logger.warning("Handoff %s saved but SMTP is not configured; no email sent", record.handoff_id)
+
+    # Step 3: Provide a clear checklist for support to follow up with the customer.
     follow_up_steps = [
         "Confirm the customer identity and relevant order details securely.",
         "Review the issue summary and verify any supported evidence or documentation.",
         "Respond with the next action and timeline for the customer.",
     ]
 
-    # Step 3: Return a structured escalation payload for dashboards or agent tooling.
     return HandoffResponse(
-        issue_type=request.issue_type.strip(),
+        handoff_id=record.handoff_id,
+        issue_type=record.issue_type,
         status="escalated",
-        recommended_channel=recommended_channel,
-        customer_email=request.customer_email.strip(),
-        summary=request.summary.strip(),
+        recommended_channel="priority_human_support" if record.priority else "human_support_team",
+        customer_email=record.customer_email,
+        summary=record.summary,
+        team_notified_by_email=email_queued,
         follow_up_steps=follow_up_steps,
     )

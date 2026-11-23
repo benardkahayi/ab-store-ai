@@ -1,4 +1,6 @@
-import os
+cd C:\Users\ABlessings\ab-store-ai
+pip install -r requirements.txt
+python -m pytestimport os
 from typing import TYPE_CHECKING
 from pathlib import Path
 from dotenv import load_dotenv

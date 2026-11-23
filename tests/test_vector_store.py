@@ -35,7 +35,7 @@ class VectorStoreTests(unittest.TestCase):
             },
         ]
 
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
             store = index_documents(
                 documents,
                 persist_directory=directory,

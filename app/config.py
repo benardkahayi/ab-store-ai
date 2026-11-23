@@ -7,8 +7,34 @@ load_dotenv()
 
 APP_NAME = "AB Store AI Assistant"
 DEFAULT_LANGUAGE = "en"
-DEFAULT_SESSION_ID = "default-session"
 
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
-OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
-OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "").strip()
+
+def _split_csv(value: str) -> list[str]:
+    return [item.strip().rstrip("/") for item in value.split(",") if item.strip()]
+
+
+# Websites allowed to call the API from the browser (CORS), comma-separated.
+# Example: ALLOWED_ORIGINS=https://abstore.co.tz,http://localhost:3000
+ALLOWED_ORIGINS = _split_csv(
+    os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:5173")
+)
+
+# Optional shared secret. When set, every /api/* request must send it in the
+# X-API-Key header. Use it when your website's server calls this API; do not
+# put it in browser JavaScript, where anyone can read it.
+API_KEY = os.getenv("API_KEY", "").strip()
+
+# Maximum chat/handoff requests per client IP per minute (protects EURI credit).
+RATE_LIMIT_PER_MINUTE = int(os.getenv("RATE_LIMIT_PER_MINUTE", "20"))
+
+# Human-support handoffs are saved here (SQLite file).
+HANDOFF_DB_PATH = os.getenv("HANDOFF_DB_PATH", "data/handoffs.db")
+
+# Email alerts for new handoffs. Leave SMTP_HOST empty to only save them.
+# Gmail: SMTP_HOST=smtp.gmail.com, SMTP_PORT=587, and an App Password.
+SMTP_HOST = os.getenv("SMTP_HOST", "").strip()
+SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+SMTP_USERNAME = os.getenv("SMTP_USERNAME", "").strip()
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "").strip()
+SMTP_FROM = os.getenv("SMTP_FROM", "").strip()
+SUPPORT_EMAIL = os.getenv("SUPPORT_EMAIL", "").strip()

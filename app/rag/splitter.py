@@ -1,5 +1,7 @@
 import re
 
+from langchain_core.documents import Document
+
 def _split_text_simple(text: str, chunk_size: int, chunk_overlap: int) -> list[str]:
     """Split text into chunks, keeping short text intact."""
     text = text.strip()
@@ -92,8 +94,7 @@ class SimpleSplitter:
         Returns:
             A list of Document objects.
         """
-        from langchain_core.documents import Document
-        with open(file_path) as f:
+        with open(file_path, encoding="utf-8") as f:
             text = f.read()
         pieces = _split_text_simple(text, self._chunk_size, self._chunk_overlap)
         return [Document(page_content=p) for p in pieces]

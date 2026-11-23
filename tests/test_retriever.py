@@ -29,7 +29,7 @@ class RetrieverTests(unittest.TestCase):
             },
         ]
 
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
             vector_store = index_documents(
                 documents,
                 persist_directory=directory,

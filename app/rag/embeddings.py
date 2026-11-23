@@ -7,8 +7,7 @@ from langchain_core.embeddings import Embeddings as LCEmbeddings
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / ".env")
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-load_dotenv(PROJECT_ROOT / ".env")
+
 class EuriEmbeddings(LCEmbeddings):
     """Embeddings via the EURI API (OpenAI-compatible endpoint), no model download needed.
 

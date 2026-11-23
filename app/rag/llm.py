@@ -3,7 +3,6 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
-from langchain_ollama import ChatOllama
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -39,8 +38,13 @@ def create_chat_model() -> ChatOpenAI:
 DEFAULT_LOCAL_MODEL = "qwen3:14b"
 
 
-def create_local_chat_model() -> ChatOllama:
-    """Create the local Qwen3 model through Ollama."""
+def create_local_chat_model():
+    """Create the local Qwen3 model through Ollama.
+
+    Optional: needs `pip install langchain-ollama`. Imported here so the API
+    still starts on servers where Ollama is not installed.
+    """
+    from langchain_ollama import ChatOllama
 
     return ChatOllama(
         model=DEFAULT_LOCAL_MODEL,

@@ -22,7 +22,7 @@ class EnglishKiswahiliEmbeddings(Embeddings):
 
 class RetrievalEvaluationTests(unittest.TestCase):
     def setUp(self):
-        self.temporary_directory = tempfile.TemporaryDirectory()
+        self.temporary_directory = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         documents = [
             {
                 "content": "Air shipping is USD 13 per kilogram. Usafirishaji wa anga ni dola 13 kwa kilo.",

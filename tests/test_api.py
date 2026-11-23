@@ -1,17 +1,35 @@
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from langchain_core.documents import Document
 from langchain_core.runnables import RunnableLambda
 from fastapi.testclient import TestClient
 
+from app import config
+from app.handoff import HandoffStore
 from app.main import app
 from app.rag.memory import create_conversation_chain
+from app.security import rate_limiter
+
+SESSION_A = "customer-a-0123456789"
+SESSION_B = "customer-b-0123456789"
 
 
 class TestSupportAPI(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(app)
+        rate_limiter.reset()
+        # Keep handoffs out of the real data/ folder.
+        self._tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(self._tmp.cleanup)
+        store_patch = patch(
+            "app.main.get_handoff_store",
+            return_value=HandoffStore(Path(self._tmp.name) / "handoffs.db"),
+        )
+        store_patch.start()
+        self.addCleanup(store_patch.stop)
 
     def test_health_route(self):
         response = self.client.get("/health")
@@ -31,13 +49,13 @@ class TestSupportAPI(unittest.TestCase):
                 patch("app.main.get_retriever", return_value=self._fake_retriever()):
             response = self.client.post(
                 "/api/support/chat",
-                json={"question": "What is the air shipping price?", "session_id": "abc-123", "language": "en"},
+                json={"question": "What is the air shipping price?", "session_id": SESSION_A, "language": "en"},
             )
 
         self.assertEqual(response.status_code, 200)
         payload = response.json()
         self.assertEqual(payload["answer"], "Air shipping is USD 13 per kilogram.")
-        self.assertEqual(payload["session_id"], "abc-123")
+        self.assertEqual(payload["session_id"], SESSION_A)
         self.assertEqual(payload["language"], "en")
         self.assertEqual(payload["citations"], ["shipping_rates.md"])  # duplicates removed
         self.assertFalse(payload["human_support_required"])
@@ -152,9 +170,9 @@ class TestSupportAPI(unittest.TestCase):
 
         with patch("app.main.get_conversation_chain", return_value=conversation_chain), \
                 patch("app.main.get_retriever", return_value=self._fake_retriever()):
-            self.assertEqual(ask("customer-a"), "history=0")
-            self.assertEqual(ask("customer-a"), "history=2")  # previous question + answer
-            self.assertEqual(ask("customer-b"), "history=0")  # sessions are isolated
+            self.assertEqual(ask(SESSION_A), "history=0")
+            self.assertEqual(ask(SESSION_A), "history=2")  # previous question + answer
+            self.assertEqual(ask(SESSION_B), "history=0")  # sessions are isolated
 
     def test_shipping_estimate_route_returns_400_for_invalid_input(self):
         bad_method = self.client.post(
@@ -168,6 +186,57 @@ class TestSupportAPI(unittest.TestCase):
         self.assertIn("air", bad_method.json()["detail"])
         self.assertEqual(missing_weight.status_code, 400)
         self.assertIn("actual_weight_kg", missing_weight.json()["detail"])
+
+    def test_new_conversations_get_their_own_random_session(self):
+        fake_rag = RunnableLambda(lambda inputs: f"history={len(inputs.get('chat_history', []))}")
+        conversation_chain = create_conversation_chain(fake_rag)
+
+        with patch("app.main.get_conversation_chain", return_value=conversation_chain), \
+                patch("app.main.get_retriever", return_value=self._fake_retriever()):
+            first = self.client.post("/api/support/chat", json={"question": "Hello"}).json()
+            second = self.client.post("/api/support/chat", json={"question": "Hello"}).json()
+
+        # Two customers without a session ID must not share history.
+        self.assertNotEqual(first["session_id"], second["session_id"])
+        self.assertGreaterEqual(len(first["session_id"]), 16)
+        self.assertEqual(second["answer"], "history=0")
+
+    def test_support_chat_rejects_short_or_unsafe_session_ids(self):
+        short = self.client.post("/api/support/chat", json={"question": "Hi", "session_id": "abc"})
+        unsafe = self.client.post(
+            "/api/support/chat", json={"question": "Hi", "session_id": "../../etc/passwd-12345"}
+        )
+        self.assertEqual(short.status_code, 422)
+        self.assertEqual(unsafe.status_code, 422)
+
+    def test_support_chat_is_rate_limited_per_client(self):
+        fake_chain = RunnableLambda(lambda inputs, config=None: "ok")
+        with patch("app.main.get_conversation_chain", return_value=fake_chain), \
+                patch("app.main.get_retriever", return_value=self._fake_retriever()), \
+                patch.object(rate_limiter, "max_requests", 2):
+            codes = [
+                self.client.post("/api/support/chat", json={"question": "Hi"}).status_code
+                for _ in range(3)
+            ]
+        self.assertEqual(codes, [200, 200, 429])
+
+    def test_api_key_is_required_when_configured(self):
+        body = {"unit_price_usd": 10, "quantity": 1}
+        with patch.object(config, "API_KEY", "test-secret"):
+            missing = self.client.post("/api/shipping/quote", json=body)
+            wrong = self.client.post("/api/shipping/quote", json=body, headers={"X-API-Key": "nope"})
+            right = self.client.post("/api/shipping/quote", json=body, headers={"X-API-Key": "test-secret"})
+        self.assertEqual(missing.status_code, 401)
+        self.assertEqual(wrong.status_code, 401)
+        self.assertEqual(right.status_code, 200)
+
+    def test_cors_allows_configured_website_only(self):
+        allowed_origin = config.ALLOWED_ORIGINS[0]
+        preflight = {"Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"}
+        allowed = self.client.options("/api/support/chat", headers={"Origin": allowed_origin, **preflight})
+        blocked = self.client.options("/api/support/chat", headers={"Origin": "https://evil.example", **preflight})
+        self.assertEqual(allowed.headers.get("access-control-allow-origin"), allowed_origin)
+        self.assertNotIn("access-control-allow-origin", blocked.headers)
 
     @unittest.skip("Endpoint not implemented; Phase 9 plans POST /api/requests/sourcing instead")
     def test_product_sourcing_route(self):
