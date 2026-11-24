@@ -47,6 +47,30 @@ python evaluation/retrieval_eval.py       # retrieval quality on 56 EN/SW questi
 
 Chat replies include `human_support_required: true` when the bot could not answer; show a "talk to a person" option then.
 
+## Deploy on Railway
+
+The repo includes a `Dockerfile`; Railway builds it automatically.
+
+1. **New project** → *Deploy from GitHub repo* → `benardkahayi/ab-store-ai`.
+2. **Volume:** right-click the service → *Attach volume* → mount path `/data`.
+3. **Variables** (service → *Variables*):
+
+   | Variable | Value |
+   |---|---|
+   | `EURI_API_KEY` | your EURI key |
+   | `EURI_MODEL` | `gemini-2.5-flash` |
+   | `API_KEY` | long random secret, same as `api_key` in OrderDesk's `ai_config.php` |
+   | `VECTOR_STORE_DIR` | `/data/vector_store` |
+   | `CHAT_DB_PATH` | `/data/chat_memory.db` |
+   | `HANDOFF_DB_PATH` | `/data/handoffs.db` |
+   | `SMTP_*`, `SUPPORT_EMAIL` | optional, for handoff emails |
+
+4. **Settings → Deploy:** healthcheck path `/health`. **Settings → Networking:** *Generate Domain*.
+5. Check `https://<your-domain>/health` returns `{"status":"healthy"}`, then put that URL in OrderDesk's `ai_config.php`.
+
+On start the container re-indexes only if `knowledge_base/` changed, so restarts cost no EURI calls.
+Every `git push` to `main` redeploys.
+
 ## Updating business information
 
 1. Edit or add Markdown files in `knowledge_base/` (English and Kiswahili sections, `##` headings).

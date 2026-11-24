@@ -11,7 +11,9 @@ from app.rag.embeddings import EuriEmbeddings
 
 DEFAULT_COLLECTION_NAME = "ab_store_knowledge"
 
-VECTOR_STORE_DIR = os.path.join(
+# Where the ChromaDB index is stored. On Railway set VECTOR_STORE_DIR=/data/vector_store
+# (the persistent volume); locally it defaults to the project's vector_store/ folder.
+VECTOR_STORE_DIR = os.getenv("VECTOR_STORE_DIR") or os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
     "vector_store",
 )
