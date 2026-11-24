@@ -1,4 +1,5 @@
 import logging
+import re
 import uuid
 from functools import lru_cache
 from pathlib import Path
@@ -181,6 +182,14 @@ FALLBACK_ANSWERS = {
 }
 
 
+# Removes tags like "[business_profile.md]" if the model writes them anyway.
+SOURCE_TAG = re.compile(r"\s*\[[^\[\]\n]*\.md\]")
+
+
+def clean_answer(text: str) -> str:
+    return SOURCE_TAG.sub("", text).strip()
+
+
 def unique_citations(documents) -> list[str]:
     citations = []
     for document in documents:
@@ -222,7 +231,7 @@ def generate_support_reply(question: str, session_id: str, language: str = DEFAU
         )
 
     return SupportResponse(
-        answer=answer_text,
+        answer=clean_answer(answer_text),
         citations=citations,
         session_id=session_id,
         language=language,

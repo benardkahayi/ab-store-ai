@@ -60,6 +60,16 @@ class TestSupportAPI(unittest.TestCase):
         self.assertEqual(payload["citations"], ["shipping_rates.md"])  # duplicates removed
         self.assertFalse(payload["human_support_required"])
 
+    def test_source_tags_are_removed_from_answer(self):
+        fake_chain = RunnableLambda(
+            lambda inputs, config=None: "Air shipping is USD 13 per kg [shipping_rates.md]. Pay by M-Pesa [payments.md]."
+        )
+        with patch("app.main.get_conversation_chain", return_value=fake_chain), \
+                patch("app.main.get_retriever", return_value=self._fake_retriever()):
+            payload = self.client.post("/api/support/chat", json={"question": "Price?"}).json()
+        self.assertEqual(payload["answer"], "Air shipping is USD 13 per kg. Pay by M-Pesa.")
+        self.assertEqual(payload["citations"], ["shipping_rates.md"])
+
     def test_support_chat_falls_back_in_customer_language_when_ai_fails(self):
         def failing_chain(inputs, config=None):
             raise RuntimeError("LLM provider unavailable")

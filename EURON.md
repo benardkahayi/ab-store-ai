@@ -1,34 +1,25 @@
 # ab-store-ai
 
-<!-- Written by Euron Code project setup. Run /init to let the model fill in the details. -->
+Bilingual (en/sw) RAG customer-support API for AB Store China Agency. See README.md for setup.
 
-Stack: Python, FastAPI, SQLAlchemy, LangChain
+Stack: Python 3.11, FastAPI, LangChain/LangGraph, ChromaDB + BM25 (rank-bm25), EURI API, SQLite
 
 ## Commands
-- `pip install -r requirements.txt`
+- `pip install -r requirements.txt` (inside `.venv`)
 - `python -m pytest`
+- `python scripts/index_knowledge_base.py` after editing `knowledge_base/`
+- `python evaluation/retrieval_eval.py`
+- `uvicorn app.main:app --reload`
 
 ## Layout
-```
-app/  (17 files)
-  __init__.py
-  api/
-  config.py
-  main.py
-  main.py.before_gemini_fix
-  rag/
-  services/
-  tools/
-knowledge_base/  (3 files)
-scripts/  (1 files)
-tests/  (12 files)
-vector_store/  (0 files)
-euri_client.py
-euri_health.py
-requirements.txt
-```
-
-Entry points: app/main.py
+- `app/main.py` routes; `app/config.py` settings; `app/security.py`; `app/handoff.py`
+- `app/rag/` loader, splitter, vector_store, hybrid_retriever, prompts, pipeline (tool calling), memory, chat_store (SQLite), language
+- `app/tools/shipping.py` official rates (single source in code); `app/tools/chat_tools.py` LLM tools
+- `knowledge_base/` bilingual Markdown; `evaluation/`; `scripts/`; `tests/`
 
 ## Conventions
-- (add the conventions of this project here)
+- Secrets only in `.env`; `.env.example` stays blank.
+- Money uses `Decimal`; never let the LLM do arithmetic, add a tool instead.
+- Rates live in `app/tools/shipping.py` and the KB; `tests/test_rates_consistency.py` keeps them in sync.
+- Every KB section has English and Kiswahili text; customer questions go under "Maswali ya Wateja".
+- Files use Windows (CRLF) line endings.

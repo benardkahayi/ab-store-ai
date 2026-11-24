@@ -3,7 +3,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 
-load_dotenv(Path(__file__).resolve().parent / ".env")
+# Manual check that the EURI chat model answers. Run: python scripts/euri_client.py
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 api_key = os.getenv("EURI_API_KEY", "").strip()
 
