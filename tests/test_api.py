@@ -11,7 +11,7 @@ from app import config
 from app.handoff import HandoffStore
 from app.main import app
 from app.rag.memory import create_conversation_chain
-from app.security import rate_limiter
+from app.security import rate_limiter, trusted_rate_limiter
 
 SESSION_A = "customer-a-0123456789"
 SESSION_B = "customer-b-0123456789"
@@ -21,6 +21,7 @@ class TestSupportAPI(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(app)
         rate_limiter.reset()
+        trusted_rate_limiter.reset()
         # Keep handoffs out of the real data/ folder.
         self._tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(self._tmp.cleanup)
@@ -229,6 +230,21 @@ class TestSupportAPI(unittest.TestCase):
                 for _ in range(3)
             ]
         self.assertEqual(codes, [200, 200, 429])
+
+    def test_trusted_server_with_api_key_uses_its_own_limit(self):
+        fake_chain = RunnableLambda(lambda inputs, config=None: "ok")
+        key = {"X-API-Key": "test-secret"}
+        with patch("app.main.get_conversation_chain", return_value=fake_chain), \
+                patch("app.main.get_retriever", return_value=self._fake_retriever()), \
+                patch.object(config, "API_KEY", "test-secret"), \
+                patch.object(rate_limiter, "max_requests", 1), \
+                patch.object(trusted_rate_limiter, "max_requests", 3):
+            codes = [
+                self.client.post("/api/support/chat", json={"question": "Hi"}, headers=key).status_code
+                for _ in range(4)
+            ]
+        # The per-IP limit of 1 does not apply; the trusted limit of 3 does.
+        self.assertEqual(codes, [200, 200, 200, 429])
 
     def test_api_key_is_required_when_configured(self):
         body = {"unit_price_usd": 10, "quantity": 1}

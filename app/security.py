@@ -38,6 +38,7 @@ class RateLimiter:
 
 
 rate_limiter = RateLimiter(config.RATE_LIMIT_PER_MINUTE)
+trusted_rate_limiter = RateLimiter(config.TRUSTED_RATE_LIMIT_PER_MINUTE)
 
 
 def client_ip(request: Request) -> str:
@@ -46,8 +47,21 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
+def has_valid_api_key(request: Request) -> bool:
+    expected = config.API_KEY
+    if not expected:
+        return False
+    return secrets.compare_digest(request.headers.get("X-API-Key", ""), expected)
+
+
 def enforce_rate_limit(request: Request) -> None:
-    if not rate_limiter.allow(client_ip(request)):
+    # Your own server (valid API key) gets one shared, larger limit, because
+    # every customer it forwards arrives from the same IP address.
+    if has_valid_api_key(request):
+        allowed = trusted_rate_limiter.allow("trusted-server")
+    else:
+        allowed = rate_limiter.allow(client_ip(request))
+    if not allowed:
         raise HTTPException(
             status_code=429,
             detail="Too many requests. Please wait a minute and try again.",
@@ -55,9 +69,7 @@ def enforce_rate_limit(request: Request) -> None:
 
 
 def require_api_key(request: Request) -> None:
-    expected = config.API_KEY
-    if not expected:
+    if not config.API_KEY:
         return  # API key check is off when API_KEY is not set.
-    supplied = request.headers.get("X-API-Key", "")
-    if not secrets.compare_digest(supplied, expected):
+    if not has_valid_api_key(request):
         raise HTTPException(status_code=401, detail="Invalid or missing API key")

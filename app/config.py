@@ -27,6 +27,11 @@ API_KEY = os.getenv("API_KEY", "").strip()
 # Maximum chat/handoff requests per client IP per minute (protects EURI credit).
 RATE_LIMIT_PER_MINUTE = int(os.getenv("RATE_LIMIT_PER_MINUTE", "20"))
 
+# Requests that carry the correct API_KEY come from your own server (e.g. the
+# OrderDesk website), which forwards many customers from one IP address and
+# applies its own per-visitor limit. They share this larger limit instead.
+TRUSTED_RATE_LIMIT_PER_MINUTE = int(os.getenv("TRUSTED_RATE_LIMIT_PER_MINUTE", "300"))
+
 # Human-support handoffs are saved here (SQLite file).
 HANDOFF_DB_PATH = os.getenv("HANDOFF_DB_PATH", "data/handoffs.db")
 
