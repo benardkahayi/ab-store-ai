@@ -32,7 +32,8 @@ from app.rag.chat_store import open_chat_store
 from app.rag.hybrid_retriever import create_hybrid_retriever
 from app.rag.loader import load_markdown_documents
 from app.rag.memory import create_conversation_chain
-from app.rag.pipeline import create_rag_chain
+from app.rag.local_llm import DEFAULT_LOCAL_LLM_URL, LocalAssistantClient
+from app.rag.pipeline import create_local_rag_chain, create_rag_chain
 from app.rag.splitter import split_documents
 from app.rag.vector_store import create_vector_store
 from app.tools.escalation import detect_handoff_reason
@@ -295,10 +296,19 @@ def get_retriever():
 @lru_cache(maxsize=1)
 def get_conversation_chain():
     """Build the conversation chain once, with persistent per-session memory."""
-    return create_conversation_chain(
-        create_rag_chain(get_retriever(), return_sources=True),
-        checkpointer=get_chat_checkpointer(),
-    )
+    return create_conversation_chain(create_answer_chain(), checkpointer=get_chat_checkpointer())
+
+
+def create_answer_chain():
+    """LLM_BACKEND=euri (default): cloud model with the app's prompt.
+    LLM_BACKEND=local: the fine-tuned model service (~/ab-store-finetuning/serving)."""
+    backend = os.getenv("LLM_BACKEND", "euri").strip().lower()
+    if backend == "local":
+        logger.info("Using the local fine-tuned model at %s", os.getenv("LOCAL_LLM_URL", DEFAULT_LOCAL_LLM_URL))
+        return create_local_rag_chain(get_retriever(), LocalAssistantClient())
+    if backend != "euri":
+        raise ValueError(f"LLM_BACKEND must be 'euri' or 'local', got {backend!r}")
+    return create_rag_chain(get_retriever(), return_sources=True)
 
 
 # Pool behind the PostgreSQL chat store; closed on shutdown.

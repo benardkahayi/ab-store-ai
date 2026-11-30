@@ -128,3 +128,35 @@ def create_rag_chain(
             "search_query": x["search_query"],
         })
     return chain | itemgetter("answer")
+
+
+def create_local_rag_chain(retriever: Runnable, client, rewrite_model: Runnable | None = None) -> Runnable:
+    """Same retrieval and follow-up rewriting as create_rag_chain, but the answer
+    comes from the local fine-tuned model service (app/rag/local_llm.py).
+
+    The service builds the prompt the model was trained on and applies its own
+    output guards, so the app's SYSTEM_PROMPT is not used on this path.
+    Returns {"answer", "sources", "search_query"} like create_rag_chain(return_sources=True).
+    """
+    if rewrite_model is None:
+        rewrite_model = create_query_rewrite_model()
+
+    def answer(x: dict) -> str:
+        result = client.reply(
+            question=x["question"],
+            language=x.get("language", "en"),
+            history=x.get("chat_history") or [],
+            documents=x["documents"],
+        )
+        if result.get("guard"):
+            logger.warning("Local model reply replaced by guard: %s", result["guard"])
+        return result["answer"]
+
+    chain = _retrieve(retriever, create_search_query_chain(rewrite_model)) | RunnablePassthrough.assign(
+        answer=RunnableLambda(answer)
+    )
+    return chain | RunnableLambda(lambda x: {
+        "answer": x["answer"],
+        "sources": unique_sources(x["documents"]),
+        "search_query": x["search_query"],
+    })
