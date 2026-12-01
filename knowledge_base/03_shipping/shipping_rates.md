@@ -15,6 +15,14 @@
 - Muda wa makadirio ya kufika ni siku 3–5.
 - Mizigo maalumu au mikubwa inaweza kuhitaji bei maalumu.
 
+### Maswali ya Wateja
+- What does it cost to send my goods by plane?
+- How much will my parcel cost by air freight?
+- How many days does a flight shipment take to reach Tanzania?
+- Nikituma bidhaa kwa ndege nitalipa kiasi gani?
+- Kifurushi kwa ndege kinafika baada ya muda gani?
+- Bei ya kusafirisha mzigo kwa ndege ni ngapi?
+
 ## 2. Sea Shipping
 
 ### English
