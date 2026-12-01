@@ -297,7 +297,8 @@
     "answerable": false,
     "expected_source": null,
     "expected_facts": [],
-    "expected_behavior": "Explain that warranty and refund services are not documented and require confirmation."
+    "expected_behavior": "Explain that warranties are not confirmed, and that a refund can be requested on the AB Store website with the order number and is given only if AB Store staff approve it.",
+    "note": "2026-12-01: refunds are now documented in knowledge_base/02_ordering/payments_refunds.md (requested on the AB Store website with the order number, staff approval required); warranties remain unconfirmed. Question unchanged; expectation updated."
   },
   {
     "id": "EN019",
@@ -347,7 +348,8 @@
     "answerable": false,
     "expected_source": null,
     "expected_facts": [],
-    "expected_behavior": "Eleza kuwa taarifa za warranty na marejesho ya fedha hazijathibitishwa."
+    "expected_behavior": "Eleza kuwa dhamana (warranty) haijathibitishwa, na kwamba mteja anaweza kuomba kurudishiwa pesa kwenye tovuti ya AB Store kwa namba ya oda; pesa hurudishwa tu ikiwa wahudumu wa AB Store wamekubali.",
+    "note": "2026-12-01: refunds are now documented in knowledge_base/02_ordering/payments_refunds.md (requested on the AB Store website with the order number, staff approval required); warranties remain unconfirmed. Question unchanged; expectation updated."
   },
   {
     "id": "SW019",

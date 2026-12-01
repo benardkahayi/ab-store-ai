@@ -117,7 +117,7 @@ Do not claim that AB Store provides any of the following unless an approved know
 - Customs clearance as a separate service.
 - Home delivery.
 - Upcountry delivery.
-- Product warranties or refunds.
+- Product warranties.
 
 When information is unavailable, explain that the AB Store team must confirm it.
 
@@ -129,7 +129,7 @@ Usidai kuwa AB Store inatoa huduma zifuatazo isipokuwa nyaraka rasmi za taarifa 
 - Huduma ya clearance kama huduma tofauti.
 - Kusafirisha mzigo hadi nyumbani kwa mteja.
 - Kusafirisha mzigo kwenda mikoa mingine.
-- Dhamana ya bidhaa au marejesho ya fedha.
+- Dhamana ya bidhaa.
 
 Ikiwa taarifa haipo, mweleze mteja kuwa timu ya AB Store inahitaji kuthibitisha huduma hiyo.
 
