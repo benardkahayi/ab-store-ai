@@ -28,13 +28,25 @@ ESCALATION_RULES: list[tuple[str, list[str]]] = [
         r"\bnirudishiwe\b",
         r"\b(rudisha|nirudishie) (pesa|fedha|hela)\b",
     ]),
+    # Payment PROBLEMS only (a payment made, not received, sent wrongly, a receipt).
+    # How to pay is answered from knowledge_base/02_ordering/payments_refunds.md, so
+    # "payment"/"malipo" on their own no longer escalate (narrowed 2026-12-01).
     ("payment", [
         r"\bi (have )?(already )?paid\b",
-        r"\bpayment\b",
-        r"\b(sent|transferred) (the )?money\b",
+        r"\b(sent|transferred) (the |my )?(money|payment)\b",
+        r"\b(did|have) you (receive|received|get|got) (my|the) (payment|money|deposit)\b",
+        r"\bpayment\b[^.?!]{0,40}(not|n't|never)[^.?!]{0,25}(received|reflected|showing|confirmed|arrived|through)\b",
+        r"\bpayment (failed|problem|issue|error|confirmation|status|proof|receipt)\b",
+        r"\b(paid|sent) (to )?(the |a )?wrong (number|account)\b",
+        r"\b(my )?(payment )?receipt\b",
+        r"\bpaid (a |the )?deposit\b",
         r"\bnimelipa\b",
-        r"\bnimetuma (pesa|fedha|hela)\b",
-        r"\bmalipo\b",
+        r"\bnimetuma (pesa|fedha|hela|malipo)\b",
+        r"\bnimeweka (pesa|fedha|hela|amana)\b",
+        r"\b(mmepokea|mmepata|mlipokea) (malipo|pesa|fedha|hela)\b",
+        r"\bmalipo yangu\b",
+        r"\bmalipo (hayajafika|hayajapokelewa|hayaonekani|yamekwama)\b",
+        r"\brisiti\b",
     ]),
     ("complaint", [
         r"\bcomplain",

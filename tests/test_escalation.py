@@ -11,7 +11,11 @@ class EscalationRuleTests(unittest.TestCase):
     def test_detects_escalation_topics_in_english_and_kiswahili(self):
         cases = {
             "I paid yesterday but no reply": "payment",
-            "How do I make payment?": "payment",
+            "Did you receive my payment?": "payment",
+            "My payment hasn't been received yet": "payment",
+            "I paid to the wrong number": "payment",
+            "Mmepokea malipo yangu?": "payment",
+            "Malipo hayajafika": "payment",
             "Nimelipa jana lakini sijapata jibu": "payment",
             "Can I get a refund?": "refund",
             "Nataka kurudishiwa pesa zangu": "refund",
@@ -36,6 +40,12 @@ class EscalationRuleTests(unittest.TestCase):
             "Is this a human-made product?",
             "Mnaweza kunitafutia viatu?",
             "Bei ya usafirishaji wa ndege ni kiasi gani?",
+            # How to pay is answered from the knowledge base (payments_refunds.md);
+            # only payment problems escalate (narrowed 2026-12-01).
+            "How do I make payment?",
+            "What payment methods do you accept?",
+            "Nilipe kupitia namba gani?",
+            "Mnapokea malipo kwa njia gani?",
         ]:
             with self.subTest(message=message):
                 self.assertIsNone(detect_handoff_reason(message))
