@@ -63,6 +63,8 @@ The repo includes a `Dockerfile`; Railway builds it automatically.
    | `VECTOR_STORE_DIR` | `/data/vector_store` |
    | `CHAT_DB_PATH` | `/data/chat_memory.db` |
    | `HANDOFF_DB_PATH` | `/data/handoffs.db` |
+   | `DATABASE_URL` | `sqlite:////data/business.db` (four slashes; without it customers and requests are lost on every redeploy) |
+   | `CHAT_RETENTION_DAYS` | `90` |
    | `SMTP_*`, `SUPPORT_EMAIL` | optional: email the team about handoffs and sourcing requests |
 
 4. **Settings → Deploy:** healthcheck path `/health`. **Settings → Networking:** *Generate Domain*.
