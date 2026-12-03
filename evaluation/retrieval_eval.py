@@ -42,7 +42,8 @@ def evaluate_question(item: dict, documents: list) -> dict:
 
     retrieved_text = normalize(" ".join(doc.page_content for doc in documents))
     facts = item.get("expected_facts", [])
-    found = [f for f in facts if normalize(f) in retrieved_text]
+    # An expected fact may list alternatives as "a|b"; any one of them counts.
+    found = [f for f in facts if any(normalize(alt) in retrieved_text for alt in f.split("|"))]
 
     return {
         "id": item["id"],

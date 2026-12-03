@@ -51,9 +51,16 @@ CONFIRMATION_SIGNALS = {
 
 def normalize(text):
     """Normalize text for simple phrase matching."""
-    text = str(text).casefold()
+    # Treat en/em dashes as hyphens so "3–5" matches "3-5" (as in retrieval_eval.py).
+    text = re.sub(r"[–—]", "-", str(text).casefold())
     text = re.sub(r"\s+", " ", text)
     return text.strip()
+
+
+def fact_found(fact, text):
+    """An expected fact may list alternatives as "a|b" (e.g. English and Kiswahili wording)."""
+    text = normalize(text)
+    return any(normalize(alternative) in text for alternative in str(fact).split("|"))
 
 
 def get_document_text(doc):
@@ -124,7 +131,7 @@ def evaluate_question(question, retriever, rag_chain):
         if expected_facts:
             matched = [
                 fact for fact in expected_facts
-                if normalize(fact) in normalize(retrieved_text)
+                if fact_found(fact, retrieved_text)
             ]
 
             result["retrieval_matched_facts"] = matched
@@ -146,7 +153,7 @@ def evaluate_question(question, retriever, rag_chain):
         if question["answerable"] and expected_facts:
             matched_answer_facts = [
                 fact for fact in expected_facts
-                if normalize(fact) in normalize(answer)
+                if fact_found(fact, answer)
             ]
 
             result["answer_matched_facts"] = matched_answer_facts

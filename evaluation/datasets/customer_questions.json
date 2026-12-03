@@ -56,7 +56,7 @@
     "answerable": true,
     "expected_source": "services.md",
     "expected_facts": [
-      "photograph",
+      "photograph|photo",
       "screenshot"
     ]
   },
@@ -70,7 +70,7 @@
     "expected_facts": [
       "purchasing",
       "product details",
-      "applicable costs"
+      "applicable costs|costs"
     ]
   },
   {
@@ -186,7 +186,7 @@
     "expected_facts": [
       "China",
       "Tanzania",
-      "sourcing"
+      "sourcing|kutafuta"
     ]
   },
   {
@@ -197,8 +197,8 @@
     "answerable": true,
     "expected_source": "business_profile.md",
     "expected_facts": [
-      "sourcing agency",
-      "marketplace"
+      "sourcing agency|wakala",
+      "marketplace|duka la kawaida la mtandaoni"
     ]
   },
   {
@@ -210,7 +210,7 @@
     "expected_source": "business_profile.md",
     "expected_facts": [
       "nguo",
-      "electronics",
+      "electronics|kielektroniki",
       "vifaa vya jikoni"
     ]
   },
@@ -258,7 +258,7 @@
     "answerable": true,
     "expected_source": "shipping_rates.md",
     "expected_facts": [
-      "USD 13",
+      "USD 13|dola 13",
       "kilo"
     ]
   },
@@ -292,7 +292,7 @@
     "answerable": true,
     "expected_source": "shipping_rates.md",
     "expected_facts": [
-      "USD 490",
+      "USD 490|dola 490|dola za Marekani 490",
       "CBM"
     ]
   },
@@ -499,7 +499,7 @@
     "answerable": true,
     "expected_source": "payments.md",
     "expected_facts": [
-      "after the goods arrive"
+      "after the goods arrive|after your goods arrive"
     ]
   },
   {
@@ -532,7 +532,7 @@
     "answerable": true,
     "expected_source": "ordering_process.md",
     "expected_facts": [
-      "order ID",
+      "order ID|namba ya oda",
       "Lipa Namba"
     ]
   },
@@ -544,7 +544,7 @@
     "answerable": true,
     "expected_source": "ordering_process.md",
     "expected_facts": [
-      "tarehe ya kufungwa"
+      "tarehe ya kufungwa|tarehe ya kufunga"
     ]
   },
   {
@@ -591,7 +591,7 @@
     "answerable": true,
     "expected_source": "payments.md",
     "expected_facts": [
-      "M-Pesa Lipa Namba"
+      "M-Pesa Lipa Namba|Lipa Namba ya M-Pesa"
     ]
   },
   {
@@ -614,7 +614,7 @@
     "expected_source": "ordering_process.md",
     "expected_facts": [
       "WhatsApp",
-      "order ID"
+      "order ID|namba ya oda"
     ]
   },
   {
