@@ -1,4 +1,6 @@
+import json
 import unittest
+from pathlib import Path
 
 from langchain_core.runnables import RunnableLambda
 from fastapi.testclient import TestClient
@@ -19,6 +21,12 @@ class DetectLanguageTests(unittest.TestCase):
             "Nataka kuagiza viatu kutoka China",
             "Mnatoza kamisheni?",
             "Bei ya shipping ya anga ni kiasi gani?",
+            # Short spoken forms (2026-12-03).
+            "Nalipaje?",
+            "Natuma pesa wapi?",
+            "Nifanyeje?",
+            "Sijapata mzigo",
+            "Hajafika bado",
         ]:
             self.assertEqual(detect_language(question), "sw", question)
 
@@ -29,8 +37,18 @@ class DetectLanguageTests(unittest.TestCase):
             "Do you charge a commission?",
             "What is your WhatsApp number?",
             "Can I send an Alibaba link?",
+            "What is the name of your company?",
+            "Is shipping to Nairobi possible?",
+            "Can I navigate the dashboard on my phone?",
+            "Do you sell native products?",
         ]:
             self.assertEqual(detect_language(question), "en", question)
+
+    def test_every_benchmark_question_is_detected_correctly(self):
+        dataset = Path(__file__).resolve().parents[1] / "evaluation/datasets/customer_questions.json"
+        for item in json.loads(dataset.read_text(encoding="utf-8")):
+            with self.subTest(id=item["id"]):
+                self.assertEqual(detect_language(item["question"]), item["language"], item["question"])
 
     def test_defaults_to_english_when_unclear(self):
         self.assertEqual(detect_language("Alibaba 1688"), "en")

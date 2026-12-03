@@ -2,7 +2,7 @@
 
 Used when the website does not send a language. Deliberately simple: counts
 common Kiswahili and English words, plus typical Kiswahili verb forms
-(e.g. "unafunga", "umefika", "nataka").
+(e.g. "unafunga", "umefika", "nataka", "nalipaje", "sijapata").
 """
 
 import re
@@ -28,16 +28,34 @@ ENGLISH_WORDS = {
 # Subject prefix + tense marker + stem, e.g. u-na-funga, u-me-fika, ni-ta-lipa.
 SWAHILI_VERB = re.compile(r"^(ni|u|a|tu|m|wa)(na|me|ta|li|ki)[a-z]{3,}$")
 
+# Other common spoken forms (added 2026-12-03):
+#   na-lipa, na-tuma   short "ni-na-": I am paying / sending (ends in a vowel)
+#   -je                "how?" question ending: nalipa-je, nifanye-je
+#   si-ja-, ha-ja-     "not yet": si-ja-pata, ha-ja-fika
+SWAHILI_SPOKEN = re.compile(r"^(na[a-z]{2,}[aeiou]|[a-z]{3,}je|(si|ha|hatu|ham|hawa)ja[a-z]{2,})$")
+
 # Words that fit the verb pattern but are brands or English.
 NOT_SWAHILI = {
     "alibaba", "aliexpress", "unable", "america", "american", "amend",
     "amenity", "anatomy", "analysis", "analyst", "atlantic", "akita",
+    # English words that start with "na" and end in a vowel.
+    "name", "nature", "native", "narrate", "narrative", "navigate", "nausea",
+    "nadine", "nairobi", "namibia", "nano", "napa", "nape",
+    "naive", "nationwide", "nationalize", "naturalize", "namesake", "nacho", "navigable",
 }
+
+
+def _looks_swahili(word: str) -> bool:
+    if word in SWAHILI_WORDS:
+        return True
+    if word in NOT_SWAHILI:
+        return False
+    return bool(SWAHILI_VERB.match(word) or SWAHILI_SPOKEN.match(word))
 
 
 def detect_language(text: str) -> str:
     """Return "sw" for Kiswahili or "en" for English (the default on a tie)."""
     words = re.findall(r"[a-z]+", text.casefold())
-    swahili = sum(word in SWAHILI_WORDS or (word not in NOT_SWAHILI and bool(SWAHILI_VERB.match(word))) for word in words)
+    swahili = sum(_looks_swahili(word) for word in words)
     english = sum(word in ENGLISH_WORDS for word in words)
     return "sw" if swahili > english else "en"
