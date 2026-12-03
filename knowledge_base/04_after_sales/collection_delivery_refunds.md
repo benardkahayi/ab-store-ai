@@ -58,16 +58,17 @@ Mfano: bidhaa 3 zikikaa wiki moja zaidi = USD 6; wiki mbili zaidi = USD 12.
 
 ### English
 AB Store offers refunds and replacements.
-To request one (for example for damaged, wrong or missing items), contact AB Store on WhatsApp: 0759 431 401 with your order ID, or use the human support option. The AB Store team reviews each request and confirms the outcome.
-The assistant must not promise that a specific request will be approved.
+To request one (for example for damaged, wrong or missing items), log in on the AB Store website with your order number and submit the request.
+A refund or replacement is given only if the AB Store team approves the request. The assistant must not promise that a specific request will be approved, and cannot approve refunds or confirm their status.
 
 ### Kiswahili
 AB Store inatoa huduma ya kurudisha fedha (refund) na kubadilishiwa bidhaa (replacement).
-Kuomba huduma hii (kwa mfano bidhaa imeharibika, si sahihi au haijakamilika), wasiliana na AB Store kupitia WhatsApp: 0759 431 401 ukiwa na order ID yako, au tumia chaguo la msaada wa mhudumu. Timu ya AB Store hupitia kila ombi na kuthibitisha matokeo.
-Msaidizi hatakiwi kuahidi kuwa ombi fulani litakubaliwa.
+Kuomba huduma hii (kwa mfano bidhaa imeharibika, si sahihi au haijakamilika), ingia kwenye tovuti ya AB Store kwa kutumia namba ya oda yako na uwasilishe ombi.
+Pesa hurudishwa au bidhaa hubadilishwa tu ikiwa timu ya AB Store imekubali ombi. Msaidizi hatakiwi kuahidi kuwa ombi fulani litakubaliwa, na hawezi kukubali marejesho ya pesa wala kuthibitisha hali yake.
 
 ### Maswali ya Wateja
 - Mnarudisha pesa?
+- Nawezaje kuomba kurudishiwa pesa?
 - Bidhaa imekuja imeharibika, nifanyeje?
 - Nimepokea bidhaa tofauti na niliyoagiza.
 - Do you offer refunds or replacements?

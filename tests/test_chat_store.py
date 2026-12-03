@@ -34,9 +34,9 @@ class ChatStoreTests(unittest.TestCase):
 
     def ask(self, store, session_id):
         chain = create_conversation_chain(history_counter(), checkpointer=store.saver)
-        answer = chain.invoke({"question": "Hello"}, config={"configurable": {"session_id": session_id}})
+        result = chain.invoke({"question": "Hello"}, config={"configurable": {"session_id": session_id}})
         store.after_turn(session_id)
-        return answer
+        return result["answer"]
 
     def checkpoint_count(self, store, session_id):
         return store.conn.execute(

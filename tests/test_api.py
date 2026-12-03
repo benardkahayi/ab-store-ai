@@ -89,6 +89,32 @@ class TestSupportAPI(unittest.TestCase):
         self.assertIn("Samahani", payload["answer"])
         self.assertNotIn("LLM provider", payload["answer"])
 
+    def test_support_chat_flags_payment_problem_for_human_support(self):
+        # The assistant cannot see payments, so a payment problem is flagged for a person
+        # (app/tools/escalation.py) while the answer is still returned.
+        fake_chain = RunnableLambda(lambda inputs, config=None: {
+            "answer": "I cannot verify payments here; please use the human support option.",
+            "sources": ["payments.md"],
+        })
+        with patch("app.main.get_conversation_chain", return_value=fake_chain):
+            payload = self.client.post(
+                "/api/support/chat", json={"question": "Nimelipa jana, mzigo wangu uko wapi?", "language": "sw"}
+            ).json()
+
+        self.assertTrue(payload["human_support_required"])
+        self.assertEqual(payload["handoff_reason"], "payment")
+        self.assertEqual(payload["citations"], ["payments.md"])
+
+    def test_payment_method_question_is_not_flagged(self):
+        fake_chain = RunnableLambda(lambda inputs, config=None: {
+            "answer": "Payments go only to the company Lipa Namba 356060683.", "sources": ["payments.md"],
+        })
+        with patch("app.main.get_conversation_chain", return_value=fake_chain):
+            payload = self.client.post("/api/support/chat", json={"question": "How do I pay?", "language": "en"}).json()
+
+        self.assertFalse(payload["human_support_required"])
+        self.assertIsNone(payload["handoff_reason"])
+
     def test_support_chat_normalizes_and_validates_language(self):
         fake_chain = RunnableLambda(lambda inputs, config=None: f"lang={inputs['language']}")
         with patch("app.main.get_conversation_chain", return_value=fake_chain), \

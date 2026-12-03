@@ -2,7 +2,8 @@ import tempfile
 import unittest
 
 from langchain_core.embeddings import Embeddings
-from langchain_core.messages import AIMessage
+from langchain_core.documents import Document
+from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.runnables import RunnableLambda
 
 from app.rag.memory import create_conversation_chain
@@ -94,9 +95,15 @@ class RagPipelineTests(unittest.TestCase):
             }
         ]
         received_prompts = []
+        rewrite_prompts = []
 
         def fake_chat_model(prompt_value):
-            received_prompts.append(prompt_value.to_messages())
+            messages = prompt_value.to_messages()
+            if "standalone question" in messages[0].content:
+                # Search-query rewrite call: echo the latest question unchanged.
+                rewrite_prompts.append(messages)
+                return AIMessage(content=messages[-1].content.split("\n", 1)[1])
+            received_prompts.append(messages)
             return AIMessage(content="The air rate is USD 13 per kilogram.")
 
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
@@ -134,6 +141,55 @@ class RagPipelineTests(unittest.TestCase):
         self.assertIn("Call me Customer A.", same_session_history)
         self.assertIn("The air rate is USD 13 per kilogram.", same_session_history)
         self.assertNotIn("Call me Customer A.", other_session_history)
+        # The rewrite runs only for the follow-up in session A (the only turn with history).
+        self.assertEqual(len(rewrite_prompts), 1)
+
+    def test_follow_up_is_rewritten_for_retrieval_and_sources_are_returned(self):
+        searched = []
+
+        def fake_retriever(query):
+            searched.append(query)
+            return [
+                Document(page_content="Sea shipping costs USD 490 per CBM.", metadata={"filename": "shipping_rates.md"}),
+                Document(page_content="Sea transit is 35-40 days.", metadata={"filename": "shipping_rates.md"}),
+            ]
+
+        def fake_chat_model(prompt_value):
+            messages = prompt_value.to_messages()
+            if "standalone question" in messages[0].content:
+                return AIMessage(content="How much does sea shipping cost?")
+            return AIMessage(content="Sea shipping is USD 490 per CBM.")
+
+        chain = create_rag_chain(
+            RunnableLambda(fake_retriever),
+            chat_model=RunnableLambda(fake_chat_model),
+            return_sources=True,
+        )
+        history = [HumanMessage(content="How much is air shipping?"), AIMessage(content="USD 13 per kg.")]
+
+        first = chain.invoke({"question": "How much is air shipping?", "chat_history": []})
+        follow_up = chain.invoke({"question": "And by sea?", "chat_history": history})
+
+        self.assertEqual(searched, ["How much is air shipping?", "How much does sea shipping cost?"])
+        self.assertEqual(first["search_query"], "How much is air shipping?")
+        self.assertEqual(follow_up["answer"], "Sea shipping is USD 490 per CBM.")
+        self.assertEqual(follow_up["sources"], ["shipping_rates.md"])  # de-duplicated
+
+    def test_failed_rewrite_falls_back_to_original_question(self):
+        searched = []
+
+        def fake_chat_model(prompt_value):
+            if "standalone question" in prompt_value.to_messages()[0].content:
+                raise RuntimeError("rewrite failed")
+            return AIMessage(content="answer")
+
+        chain = create_rag_chain(
+            RunnableLambda(lambda query: searched.append(query) or []),
+            chat_model=RunnableLambda(fake_chat_model),
+        )
+        chain.invoke({"question": "And by sea?", "chat_history": [HumanMessage(content="Hi")]})
+
+        self.assertEqual(searched, ["And by sea?"])
 
 
 if __name__ == "__main__":

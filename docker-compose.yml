@@ -1,0 +1,32 @@
+# Local development services for AB Store AI Assistant.
+#
+#   docker compose up -d      # start PostgreSQL in the background
+#   docker compose ps         # check it is "healthy"
+#   docker compose down       # stop (data is kept in the volume)
+#
+# Never run `docker compose down -v` unless you intend to DELETE all data.
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: ab_store_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ab_store}
+      POSTGRES_USER: ${POSTGRES_USER:-ab_store}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      # Only reachable from this machine, never from the network.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Runs once, on first start with an empty volume.
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres_data:

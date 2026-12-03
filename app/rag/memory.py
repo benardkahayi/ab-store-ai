@@ -13,29 +13,40 @@ MAX_HISTORY_MESSAGES = 20
 class ConversationState(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]
     language: str
+    # Sources used for the latest answer only (overwritten each turn).
+    sources: list[str]
 
 
 def create_conversation_chain(
     rag_chain: Runnable,
     checkpointer: BaseCheckpointSaver | None = None,
 ) -> Runnable:
+    """Wrap a RAG chain with per-session memory.
+
+    rag_chain may return plain text or {"answer": str, "sources": [...]}.
+    The returned runnable always gives {"answer": str, "sources": [...]}.
+    """
     # Step 1: Build a graph whose messages are persisted by conversation thread.
     conversation_graph = StateGraph(ConversationState)
 
-    def answer_turn(state: ConversationState) -> dict[str, list[AIMessage]]:
+    def answer_turn(state: ConversationState) -> dict:
         current_message = state["messages"][-1]
         if not isinstance(current_message, HumanMessage):
             raise ValueError("Each conversation turn must end with a customer message")
 
         # Step 2: Retrieve using this question and pass earlier turns into the prompt.
-        answer = rag_chain.invoke(
+        result = rag_chain.invoke(
             {
                 "question": current_message.content,
                 "language": state["language"],
                 "chat_history": state["messages"][-(MAX_HISTORY_MESSAGES + 1):-1],
             }
         )
-        return {"messages": [AIMessage(content=str(answer))]}
+        if isinstance(result, dict):
+            answer, sources = str(result["answer"]), list(result.get("sources", []))
+        else:
+            answer, sources = str(result), []
+        return {"messages": [AIMessage(content=answer)], "sources": sources}
 
     conversation_graph.add_node("answer_turn", answer_turn)
     conversation_graph.add_edge(START, "answer_turn")
@@ -46,7 +57,7 @@ def create_conversation_chain(
 
     def invoke_conversation(
         inputs: dict[str, str], config: RunnableConfig | None = None
-    ) -> str:
+    ) -> dict:
         question = inputs.get("question", "").strip()
         if not question:
             raise ValueError("question must not be empty")
@@ -73,6 +84,9 @@ def create_conversation_chain(
             },
             config=graph_config,
         )
-        return str(result["messages"][-1].content)
+        return {
+            "answer": str(result["messages"][-1].content),
+            "sources": result.get("sources", []),
+        }
 
     return RunnableLambda(invoke_conversation)

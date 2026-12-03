@@ -6,7 +6,7 @@
 ### English
 1. Send the product link (Alibaba, 1688 or another Chinese supplier), a photo or a screenshot to AB Store on WhatsApp: 0759 431 401.
 2. The AB Store team confirms the product price and availability.
-3. Pay the price of the goods only, through M-Pesa Lipa Namba. Shipping and other charges are paid later, after the goods arrive in Tanzania.
+3. Pay the price of the goods only, through the company M-Pesa Lipa Namba 356060683 (Vodacom). Shipping and other charges are paid later, after the goods arrive in Tanzania.
 4. AB Store places the order and gives you an order ID.
 5. Track your order on the AB Store website dashboard using your order ID.
 6. When the goods arrive, pay the shipping and any other charges, then collect at Magari Saba, Dar es Salaam, or ask for delivery.
@@ -14,7 +14,7 @@
 ### Kiswahili
 1. Tuma link ya bidhaa (Alibaba, 1688 au jukwaa jingine la wauzaji wa China), picha au screenshot kwa AB Store kupitia WhatsApp: 0759 431 401.
 2. Timu ya AB Store inathibitisha bei ya bidhaa na upatikanaji wake.
-3. Lipa bei ya bidhaa pekee kupitia M-Pesa Lipa Namba. Gharama za usafirishaji na gharama nyingine hulipwa baadaye, mzigo ukishafika Tanzania.
+3. Lipa bei ya bidhaa pekee kupitia Lipa Namba ya M-Pesa ya kampuni 356060683 (Vodacom). Gharama za usafirishaji na gharama nyingine hulipwa baadaye, mzigo ukishafika Tanzania.
 4. AB Store inaweka oda na kukupa namba ya oda (order ID).
 5. Fuatilia oda yako kwenye dashboard ya tovuti ya AB Store kwa kutumia order ID yako.
 6. Mzigo ukifika, lipa gharama za usafirishaji na gharama nyingine, kisha chukua mzigo Magari Saba, Dar es Salaam, au omba huduma ya delivery.

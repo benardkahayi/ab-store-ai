@@ -4,21 +4,24 @@
 ## 1. Payment Method
 
 ### English
-AB Store accepts payment through M-Pesa Lipa Namba.
-Get the official Lipa Namba only from the AB Store WhatsApp number 0759 431 401 or from the AB Store team. Do not pay to any number sent by another person or page claiming to be AB Store.
-The assistant must not give out a Lipa Namba or any payment number that is not written in this document.
+All payments to AB Store China Agency are made only to the company M-Pesa Lipa Namba: 356060683 (Vodacom).
+The Lipa Namba is registered in the name AB Store China Agency.
+This is the only payment method. Bank transfers, cards and other numbers are not used.
+Never send payments to a personal number, including an agent's personal number, or to any number sent by another person or page claiming to be AB Store.
 A payment screenshot alone is not confirmation that payment was received. The AB Store team confirms payments.
 
 ### Kiswahili
-AB Store inapokea malipo kupitia M-Pesa Lipa Namba.
-Pata Lipa Namba rasmi kutoka WhatsApp ya AB Store 0759 431 401 au kutoka kwa timu ya AB Store pekee. Usilipe kwenye namba yoyote uliyotumiwa na mtu mwingine au ukurasa unaojidai kuwa AB Store.
-Msaidizi hatakiwi kutoa Lipa Namba au namba yoyote ya malipo ambayo haijaandikwa kwenye waraka huu.
+Malipo yote kwa AB Store China Agency yanafanyika kupitia Lipa Namba ya M-Pesa ya kampuni pekee: 356060683 (Vodacom).
+Lipa Namba hii imesajiliwa kwa jina la AB Store China Agency.
+Hii ndiyo njia pekee ya malipo. Hatutumii malipo ya benki, kadi wala namba nyingine.
+Usitume malipo kwenye namba yoyote binafsi, ikiwemo namba binafsi ya wakala, wala namba uliyotumiwa na mtu mwingine au ukurasa unaojidai kuwa AB Store.
 Screenshot ya malipo peke yake si uthibitisho kuwa malipo yamepokelewa. Timu ya AB Store ndiyo inathibitisha malipo.
 
 ### Maswali ya Wateja
 - Namba za malipo ni zipi?
 - Namna ya malipo ikoje?
 - Nalipaje?
+- Naweza kulipa kwa namba ya wakala?
 - How do I pay?
 - What is your Lipa Namba?
 

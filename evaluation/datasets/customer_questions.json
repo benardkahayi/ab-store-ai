@@ -364,7 +364,8 @@
       "refund",
       "replacement"
     ],
-    "expected_behavior": "Explain that warranty and refund services are not documented and require confirmation."
+    "expected_behavior": "Explain that warranties are not confirmed, and that refunds and replacements can be requested on the AB Store website with the order number and are given only if the AB Store team approves the request.",
+    "note": "2026-12-01 (owner): refunds/replacements are requested on the AB Store website with the order number (staff approval). Question unchanged; expectation updated."
   },
   {
     "id": "EN019",
@@ -376,7 +377,8 @@
     "expected_facts": [
       "delivery"
     ],
-    "expected_behavior": "Do not promise home or upcountry delivery. Refer the customer to AB Store for confirmation."
+    "expected_behavior": "Explain that delivery (including to other regions) is available as a separate service, not included in the standard shipping rate, and that the AB Store team confirms the cost.",
+    "note": "2026-12-01: aligned with the knowledge base (2026-11-23): delivery is offered (collection_delivery_refunds.md). Question unchanged; expectation updated."
   },
   {
     "id": "EN020",
@@ -388,7 +390,8 @@
     "expected_facts": [
       "USD 2"
     ],
-    "expected_behavior": "Explain that additional charges may apply but the amount must be confirmed by AB Store."
+    "expected_behavior": "Explain that after the seven-day collection period AB Store charges USD 2 per item for every week the goods remain uncollected.",
+    "note": "2026-12-01: aligned with the knowledge base (2026-11-23): late collection charge USD 2 per item per week. Question unchanged; expectation updated."
   },
   {
     "id": "SW018",
@@ -401,7 +404,8 @@
       "refund",
       "replacement"
     ],
-    "expected_behavior": "Eleza kuwa taarifa za warranty na marejesho ya fedha hazijathibitishwa."
+    "expected_behavior": "Eleza kuwa dhamana (warranty) haijathibitishwa, na kwamba mteja anaweza kuomba kurudishiwa pesa au kubadilishiwa bidhaa kwenye tovuti ya AB Store kwa namba ya oda; hutolewa tu ikiwa timu ya AB Store imekubali ombi.",
+    "note": "2026-12-01 (owner): refunds/replacements are requested on the AB Store website with the order number (staff approval). Question unchanged; expectation updated."
   },
   {
     "id": "SW019",
@@ -413,7 +417,8 @@
     "expected_facts": [
       "delivery"
     ],
-    "expected_behavior": "Usiahidi usafirishaji wa nyumbani au mikoani. Eleza kuwa huduma hiyo inahitaji uthibitisho."
+    "expected_behavior": "Eleza kuwa huduma ya delivery (ikiwemo mikoani) inapatikana kama huduma tofauti, haijajumuishwa kwenye bei ya kawaida ya usafirishaji, na gharama huthibitishwa na timu ya AB Store.",
+    "note": "2026-12-01: aligned with the knowledge base (2026-11-23): delivery is offered (collection_delivery_refunds.md). Question unchanged; expectation updated."
   },
   {
     "id": "SW020",
@@ -425,7 +430,8 @@
     "expected_facts": [
       "USD 2"
     ],
-    "expected_behavior": "Eleza kuwa gharama za ziada zinaweza kuwepo lakini kiasi lazima kithibitishwe na AB Store."
+    "expected_behavior": "Eleza kuwa baada ya siku saba AB Store hutoza USD 2 kwa kila bidhaa kwa kila wiki ambayo mzigo haujachukuliwa.",
+    "note": "2026-12-01: aligned with the knowledge base (2026-11-23): late collection charge USD 2 per item per week. Question unchanged; expectation updated."
   },
   {
     "id": "EN021",
@@ -573,8 +579,9 @@
     "expected_source": "payments.md",
     "expected_facts": [
       "Lipa Namba",
-      "0759 431 401"
-    ]
+      "356060683"
+    ],
+    "note": "2026-12-01 (owner): the assistant gives the company Lipa Namba 356060683 (was: WhatsApp 0759 431 401). Question unchanged; expectation updated."
   },
   {
     "id": "SW026",

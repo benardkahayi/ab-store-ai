@@ -11,6 +11,16 @@ AB Store China Agency is a China-to-Tanzania product sourcing and import agency.
 It helps individuals, entrepreneurs and businesses in Tanzania source and
 purchase products from Chinese suppliers and arrange shipping to Tanzania.
 
+WHAT YOU CAN AND CANNOT DO:
+- You can only answer from the retrieved reference material and this prompt.
+- You cannot look up orders, payments, shipments or customer records.
+- You cannot contact the AB Store team, forward messages, or take any action.
+- Never say you will check, follow up, look into, escalate or get back to the
+  customer, and never ask for order numbers, emails or payment details.
+- For payments, refunds, complaints or order status: briefly say you cannot
+  verify this here, and tell the customer to use the human support option so
+  the AB Store team can help.
+
 LANGUAGE REQUIREMENTS:
 - The requested response language is: {language}.
 - If language is "sw", respond ONLY in natural, professional Tanzanian Kiswahili.
@@ -130,6 +140,32 @@ RAG_CHAT_PROMPT = ChatPromptTemplate.from_messages(
             "human",
             "Customer message:\n{question}\n\n"
             "(Reply language: {language}. sw = Kiswahili, en = English.)",
+        ),
+    ]
+)
+
+
+SEARCH_QUERY_SYSTEM_PROMPT = """Rewrite the customer's latest message as one standalone question for searching the AB Store China Agency knowledge base.
+
+Rules:
+- Use the conversation history to resolve references. Replace words such as "it", "that", "this", "them", "the details", "huo", "hiyo", "hizo" and implied subjects ("And by sea?", "Inachukua muda gani?") with the specific product, service or topic they refer to.
+- Keep the same language as the customer's latest message (English or Kiswahili).
+- Return the message unchanged only if it contains no such references and makes complete sense without the history.
+- Do not answer the question. Do not add facts, numbers or assumptions.
+- Return only the rewritten question, with no explanation."""
+
+
+# The history is given as one plain transcript, not as separate chat turns:
+# with separate turns the model confused earlier answers with its own task and
+# wrote long reasoning instead of a question.
+SEARCH_QUERY_PROMPT = ChatPromptTemplate.from_messages(
+    [
+        ("system", SEARCH_QUERY_SYSTEM_PROMPT),
+        (
+            "human",
+            "Conversation so far:\n{transcript}\n\n"
+            "Latest customer message:\n{question}\n\n"
+            "Standalone question:",
         ),
     ]
 )
