@@ -21,6 +21,7 @@ Screenshot ya malipo peke yake si uthibitisho kuwa malipo yamepokelewa. Timu ya 
 - Namba za malipo ni zipi?
 - Namna ya malipo ikoje?
 - Nalipaje?
+- Nalipia vipi oda yangu?
 - Naweza kulipa kwa namba ya wakala?
 - How do I pay?
 - What is your Lipa Namba?
