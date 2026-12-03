@@ -98,6 +98,15 @@ def email_configured() -> bool:
     return bool(config.SMTP_HOST and config.SUPPORT_EMAIL)
 
 
+def send_email(message: EmailMessage) -> None:
+    """Send one email through the configured SMTP server. Raises on failure."""
+    with smtplib.SMTP(config.SMTP_HOST, config.SMTP_PORT, timeout=20) as smtp:
+        smtp.starttls()
+        if config.SMTP_USERNAME:
+            smtp.login(config.SMTP_USERNAME, config.SMTP_PASSWORD)
+        smtp.send_message(message)
+
+
 def build_email(record: HandoffRecord) -> EmailMessage:
     message = EmailMessage()
     tag = "[PRIORITY] " if record.priority else ""
@@ -115,11 +124,7 @@ def send_handoff_email(record: HandoffRecord, store: HandoffStore) -> None:
     if not email_configured():
         return
     try:
-        with smtplib.SMTP(config.SMTP_HOST, config.SMTP_PORT, timeout=20) as smtp:
-            smtp.starttls()
-            if config.SMTP_USERNAME:
-                smtp.login(config.SMTP_USERNAME, config.SMTP_PASSWORD)
-            smtp.send_message(build_email(record))
+        send_email(build_email(record))
         store.mark_email_sent(record.handoff_id)
     except Exception:
         logger.exception("Handoff email failed (handoff_id=%s)", record.handoff_id)

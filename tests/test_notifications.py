@@ -116,3 +116,56 @@ class LogNotifierTests(unittest.TestCase):
         summary_line = notification.message.splitlines()[-1]
         self.assertLessEqual(len(summary_line), len("Summary: ") + 300)
         self.assertTrue(summary_line.endswith("…"))
+
+
+class EmailNotifierTests(unittest.TestCase):
+    SMTP = {"SMTP_HOST": "smtp.example.com", "SUPPORT_EMAIL": "team@example.com",
+            "SMTP_USERNAME": "", "SMTP_FROM": "bot@example.com"}
+
+    def setUp(self):
+        from app.services import notifications
+
+        self.notifications = notifications
+        notifications.get_notifier.cache_clear()
+        self.addCleanup(notifications.get_notifier.cache_clear)
+
+    def _config(self, **values):
+        from app import config
+
+        return patch.multiple(config, **values)
+
+    def test_default_is_email_when_smtp_is_set_otherwise_log(self):
+        with patch.dict("os.environ", {"NOTIFIER": ""}):
+            with self._config(**self.SMTP):
+                self.assertIsInstance(self.notifications.get_notifier(), self.notifications.EmailNotifier)
+            self.notifications.get_notifier.cache_clear()
+            with self._config(SMTP_HOST="", SUPPORT_EMAIL=""):
+                self.assertIsInstance(self.notifications.get_notifier(), LogNotifier)
+
+    def test_explicit_log_turns_emails_off(self):
+        with patch.dict("os.environ", {"NOTIFIER": "log"}), self._config(**self.SMTP):
+            self.assertIsInstance(self.notifications.get_notifier(), LogNotifier)
+
+    def test_email_contains_case_details(self):
+        notification = support_case_notification(
+            reference="ABH-TEST2345", reason="payment", priority=True,
+            customer_name="Amina Juma", customer_phone="+255712345678", summary="Nimelipa jana",
+        )
+        with self._config(**self.SMTP), patch("app.handoff.smtplib.SMTP") as smtp_class:
+            self.notifications.EmailNotifier().send(notification)
+
+        sent = smtp_class.return_value.__enter__.return_value.send_message.call_args.args[0]
+        self.assertEqual(sent["To"], "team@example.com")
+        self.assertEqual(sent["Subject"], "[PRIORITY] AB Store support case ABH-TEST2345")
+        self.assertIn("Amina Juma, +255712345678", sent.get_content())
+
+    def test_smtp_failure_is_logged_not_raised(self):
+        notification = support_case_notification(
+            reference="ABH-TEST2345", reason="other", priority=False,
+            customer_name="A", customer_phone="+255712345678", summary="x",
+        )
+        with patch.dict("os.environ", {"NOTIFIER": "email"}), self._config(**self.SMTP), \
+                patch("app.handoff.smtplib.SMTP", side_effect=OSError("SMTP down")), \
+                self.assertLogs("ab_store.notifications", level="ERROR") as logs:
+            self.notifications.notify_staff(notification)
+        self.assertIn("ABH-TEST2345", logs.output[0])

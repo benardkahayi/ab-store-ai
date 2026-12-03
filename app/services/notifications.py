@@ -1,7 +1,10 @@
 """Notify AB Store staff about new support cases and sourcing requests.
 
 Configured with NOTIFIER in .env:
-  log       (default) write a log line per notification, without personal data
+  (unset)   email if SMTP_HOST and SUPPORT_EMAIL are set, otherwise log
+  email     email each notification to SUPPORT_EMAIL (same SMTP settings as
+            the email-form handoffs in app/handoff.py)
+  log       write a log line per notification, without personal data
   whatsapp  planned: WhatsApp Business API, once credentials exist
 
 Notifications are sent after the customer's request is saved. A failed
@@ -12,6 +15,7 @@ record in the database (and later the admin dashboard).
 import logging
 import os
 from dataclasses import dataclass
+from email.message import EmailMessage
 from functools import lru_cache
 from typing import Literal, Protocol
 
@@ -45,17 +49,44 @@ class LogNotifier:
         )
 
 
+class EmailNotifier:
+    """Emails the AB Store team. Errors are raised; notify_staff logs them."""
+
+    def send(self, notification: Notification) -> None:
+        from app import config
+        from app.handoff import send_email
+
+        label = "support case" if notification.kind == "support_case" else "sourcing request"
+        message = EmailMessage()
+        message["Subject"] = (
+            f"{'[PRIORITY] ' if notification.priority else ''}AB Store {label} {notification.reference}"
+        )
+        message["From"] = config.SMTP_FROM or config.SMTP_USERNAME or config.SUPPORT_EMAIL
+        message["To"] = config.SUPPORT_EMAIL
+        message.set_content(notification.message + "\n")
+        send_email(message)
+        logger.info("Staff email sent for %s", notification.reference)
+
+
 @lru_cache(maxsize=1)
 def get_notifier() -> Notifier:
-    choice = os.getenv("NOTIFIER", "log").strip().lower()
+    from app.handoff import email_configured
+
+    choice = os.getenv("NOTIFIER", "").strip().lower()
+    if not choice:
+        choice = "email" if email_configured() else "log"
     if choice == "log":
         return LogNotifier()
+    if choice == "email":
+        if not email_configured():
+            raise RuntimeError("NOTIFIER=email needs SMTP_HOST and SUPPORT_EMAIL in .env.")
+        return EmailNotifier()
     if choice == "whatsapp":
         raise RuntimeError(
             "NOTIFIER=whatsapp is not implemented yet. Use NOTIFIER=log until "
             "WhatsApp Business API credentials are set up."
         )
-    raise RuntimeError(f"Unknown NOTIFIER={choice!r}. Use 'log'.")
+    raise RuntimeError(f"Unknown NOTIFIER={choice!r}. Use 'email' or 'log'.")
 
 
 def notify_staff(notification: Notification) -> None:
