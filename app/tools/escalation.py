@@ -69,7 +69,11 @@ ESCALATION_RULES: list[tuple[str, list[str]]] = [
         r"\b(hasn't|haven't) (arrived|been delivered)\b",
         r"\b(mzigo|oda|bidhaa|mizigo) (yangu|wangu|zangu) (iko|uko|ziko|ipo|upo|zipo) wapi\b",
         r"\b(haujafika|haijafika|hazijafika|bado haujafika)\b",
-        r"(?<!fuatilia )(?<!nafuatiliaje )(?<!kufuatilia )\boda yangu\b",
+        # "oda yangu" alone is too broad ("Nalipia vipi oda yangu?" is a how-to
+        # question answered from the knowledge base); only status or problem
+        # wording escalates (narrowed 2026-12-03).
+        r"\b(hali|status) ya oda yangu\b",
+        r"\boda yangu (imefika|imeshafika|imefikia wapi|imeshatoka|imesafirishwa|bado|imechelewa|imekwama|ina shida)\b",
     ]),
 ]
 

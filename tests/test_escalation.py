@@ -27,6 +27,9 @@ class EscalationRuleTests(unittest.TestCase):
             "Mzigo bado haujafika": "order_status",
             "Please track my order AB-1122": "order_status",
             "Oda yangu imefika?": "order_status",
+            "Hali ya oda yangu ikoje?": "order_status",
+            "Oda yangu imechelewa sana": "order_status",
+            "Oda yangu bado haijatoka China": "order_status",
             "I want to talk to a person": "human_requested",
             "Naomba kuongea na mtu": "human_requested",
         }
@@ -53,6 +56,9 @@ class EscalationRuleTests(unittest.TestCase):
             "How do I track my order?",
             "Nafuatiliaje oda yangu?",
             "Nawezaje kufuatilia oda yangu?",
+            "Nalipia vipi oda yangu?",
+            "Naweka oda yangu vipi?",
+            "Gharama ya usafirishaji wa oda yangu ni kiasi gani?",
         ]:
             with self.subTest(message=message):
                 self.assertIsNone(detect_handoff_reason(message))
