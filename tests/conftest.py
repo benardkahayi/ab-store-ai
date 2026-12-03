@@ -37,3 +37,12 @@ def fresh_rate_limits():
     rate_limiter.reset()
     trusted_rate_limiter.reset()
     yield
+
+
+@pytest.fixture(autouse=True)
+def no_api_key_from_env(monkeypatch):
+    """Tests must not depend on the API_KEY in a developer's or server's .env.
+    Tests about the key set their own (patch.object(config, "API_KEY", ...))."""
+    from app import config
+
+    monkeypatch.setattr(config, "API_KEY", "")
