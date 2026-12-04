@@ -59,6 +59,22 @@ Open `https://<your-domain>/admin` and log in with `ADMIN_PASSWORD` (one shared 
 | Email handoffs | Handoffs that left only an email address; mark them resolved |
 | Feedback | Answers customers rated unhelpful, with the question, to improve the knowledge base |
 
+### Staff API for the OrderDesk admin panel
+
+The same data is available as JSON at `/api/admin/*` so the OrderDesk PHP admin panel can show it (one place for staff). Every request needs `X-Admin-Key: <ADMIN_API_KEY>`; without the setting every route returns 404.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/admin/summary` | Counts and the newest cases and requests |
+| `GET /api/admin/sourcing?status=active&q=&page=1` | Sourcing requests (status: `active`, `all` or one status) |
+| `GET /api/admin/sourcing/{reference}` | One request with links, notes, the customer's other requests and status options |
+| `POST /api/admin/sourcing/{reference}` | `{"status": "...", "staff_notes": "..."}` |
+| `GET /api/admin/cases?status=active&q=&page=1` | Support cases, open and priority first |
+| `GET /api/admin/cases/{reference}` | One case with the chat transcript |
+| `POST /api/admin/cases/{reference}` | `{"status": "open|in_progress|resolved", "staff_notes": "..."}` |
+| `GET /api/admin/handoffs?status=open` / `POST /api/admin/handoffs/{id}` | Email handoffs; `{"status": "open|resolved"}` |
+| `GET /api/admin/feedback?helpful=no&page=1` | Answer ratings |
+
 Security: signed HttpOnly/SameSite=Strict session cookie (12 hours; changing the password logs everyone out), 5 login attempts per minute per IP, CSRF tokens on every form, no JavaScript (the Content-Security-Policy blocks scripts), pages never cached or indexed. Staff notes are never returned by the customer API.
 
 ## Deploy on Railway
@@ -80,6 +96,7 @@ The repo includes a `Dockerfile`; Railway builds it automatically.
    | `DATABASE_URL` | `sqlite:////data/business.db` (four slashes; without it customers and requests are lost on every redeploy) |
    | `CHAT_RETENTION_DAYS` | `90` |
    | `ADMIN_PASSWORD` | staff dashboard password (at least 12 characters); leave unset to switch `/admin` off |
+   | `ADMIN_API_KEY` | key for the OrderDesk admin panel (at least 32 characters, different from `API_KEY`); leave unset to switch `/api/admin` off |
    | `SMTP_*`, `SUPPORT_EMAIL` | optional: email the team about handoffs and sourcing requests |
 
 4. **Settings → Deploy:** healthcheck path `/health`. **Settings → Networking:** *Generate Domain*.
