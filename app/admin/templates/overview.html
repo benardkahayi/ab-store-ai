@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_chip, reason_chip %}
+{% block title %}Overview · AB Store staff{% endblock %}
+{% block content %}
+<h1>Overview</h1>
+<div class="grid">
+  <a class="panel stat" href="/admin/cases?status=active">
+    <div class="n">{{ stats.case_counts.open + stats.case_counts.in_progress }}</div>
+    <div class="l">Support cases to handle{% if stats.priority_open %} · <span class="chip prio">{{ stats.priority_open }} priority</span>{% endif %}</div>
+  </a>
+  <a class="panel stat" href="/admin/sourcing?status=new">
+    <div class="n">{{ stats.sourcing_counts.new }}</div>
+    <div class="l">New sourcing requests</div>
+  </a>
+  <a class="panel stat" href="/admin/sourcing?status=active">
+    <div class="n">{{ stats.sourcing_active }}</div>
+    <div class="l">Sourcing requests in progress</div>
+  </a>
+  <a class="panel stat" href="/admin/handoffs?status=open">
+    <div class="n">{{ stats.open_handoffs if stats.open_handoffs is not none else '?' }}</div>
+    <div class="l">Open email handoffs</div>
+  </a>
+  <a class="panel stat" href="/admin/feedback?helpful=no">
+    <div class="n">{{ stats.feedback_unhelpful }}<span class="muted" style="font-size:16px"> / {{ stats.feedback_helpful + stats.feedback_unhelpful }}</span></div>
+    <div class="l">Unhelpful answers (last 7 days)</div>
+  </a>
+</div>
+
+<h2>Support cases to handle</h2>
+{% if stats.latest_cases %}
+<div class="table-wrap"><table>
+  <tr><th>Reference</th><th>Reason</th><th>Customer</th><th>Status</th><th>Received</th></tr>
+  {% for c in stats.latest_cases %}
+  <tr><td><a href="/admin/cases/{{ c.reference }}">{{ c.reference }}</a></td><td>{{ reason_chip(c.reason) }}</td>
+      <td>{{ c.customer.name }}</td><td>{{ status_chip(c.status) }}</td><td class="muted">{{ c.created_at | eat }}</td></tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="muted">Nothing waiting.</p>{% endif %}
+
+<h2>Newest sourcing requests</h2>
+{% if stats.latest_sourcing %}
+<div class="table-wrap"><table>
+  <tr><th>Reference</th><th>Product</th><th>Customer</th><th>Received</th></tr>
+  {% for r in stats.latest_sourcing %}
+  <tr><td><a href="/admin/sourcing/{{ r.reference }}">{{ r.reference }}</a></td><td>{{ r.product_description | truncate(80) }}</td>
+      <td>{{ r.customer.name }}</td><td class="muted">{{ r.created_at | eat }}</td></tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="muted">No new requests.</p>{% endif %}
+{% endblock %}

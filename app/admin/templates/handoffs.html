@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import filters as filter_bar %}
+{% block title %}Email handoffs · AB Store staff{% endblock %}
+{% block content %}
+<h1>Email handoffs</h1>
+<p class="muted">Customers who asked for a person and left only an email address.</p>
+{{ filter_bar('/admin/handoffs', status, filters) }}
+{% if items %}
+<div class="table-wrap"><table>
+  <tr><th>Received</th><th>Issue</th><th>Customer email</th><th>Summary</th><th>Email sent</th><th></th></tr>
+  {% for h in items %}
+  <tr>
+    <td class="muted">{{ h.created_at | eat }}</td>
+    <td><span class="chip {{ 'prio' if h.priority }}">{{ h.issue_type }}{{ ' · priority' if h.priority }}</span></td>
+    <td><a href="mailto:{{ h.customer_email }}">{{ h.customer_email }}</a></td>
+    <td class="pre">{{ h.summary }}</td>
+    <td>{{ 'Yes' if h.email_sent else 'No' }}</td>
+    <td>
+      <form method="post" action="/admin/handoffs/{{ h.handoff_id }}">
+        <input type="hidden" name="csrf_token" value="{{ admin.csrf_token }}">
+        <input type="hidden" name="back" value="{{ status }}">
+        {% if h.status == 'open' %}
+        <input type="hidden" name="status" value="resolved"><button type="submit">Mark resolved</button>
+        {% else %}
+        <input type="hidden" name="status" value="open"><button class="link" type="submit">Reopen</button>
+        {% endif %}
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="muted">Nothing here.</p>{% endif %}
+{% endblock %}

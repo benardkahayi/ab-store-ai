@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_chip, customer_block %}
+{% block title %}{{ item.reference }} · AB Store staff{% endblock %}
+{% block content %}
+<p><a href="/admin/sourcing">← Sourcing requests</a></p>
+<h1>{{ item.reference }} {{ status_chip(item.status) }}</h1>
+{% if saved %}<div class="notice">Saved. The customer now sees: “{{ CUSTOMER_LABELS[item.language][item.status] }}”.</div>{% endif %}
+<div class="two">
+  <div>
+    <div class="panel">
+      <h2 style="margin-top:0">Request</h2>
+      <dl>
+        <dt>Product</dt><dd class="pre">{{ item.product_description }}</dd>
+        <dt>Links</dt>
+        <dd>{% for link in item.product_links %}
+              {% set href = link | web_link %}
+              <div>{% if href %}<a href="{{ href }}" rel="noopener noreferrer nofollow" target="_blank">{{ link }}</a>{% else %}{{ link }}{% endif %}</div>
+            {% else %}—{% endfor %}</dd>
+        <dt>Quantity</dt><dd>{{ item.quantity or '—' }}</dd>
+        <dt>Shipping</dt><dd>{{ item.shipping_preference | capitalize }}</dd>
+        <dt>Customer notes</dt><dd class="pre">{{ item.customer_notes or '—' }}</dd>
+        <dt>Language</dt><dd>{{ 'Kiswahili' if item.language == 'sw' else 'English' }}</dd>
+        <dt>Received</dt><dd>{{ item.created_at | eat }}</dd>
+        <dt>Last updated</dt><dd>{{ item.updated_at | eat }}</dd>
+      </dl>
+    </div>
+    <form class="panel" style="margin-top:16px" method="post" action="/admin/sourcing/{{ item.reference }}">
+      <h2 style="margin-top:0">Update</h2>
+      <input type="hidden" name="csrf_token" value="{{ admin.csrf_token }}">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        {% for s in statuses %}
+        <option value="{{ s }}" {{ 'selected' if s == item.status }}>{{ STAFF_LABELS[s] }} — customer sees “{{ CUSTOMER_LABELS[item.language][s] }}”</option>
+        {% endfor %}
+      </select>
+      <label for="staff_notes">Staff notes <span class="muted">(never shown to the customer)</span></label>
+      <textarea id="staff_notes" name="staff_notes" maxlength="5000">{{ item.staff_notes or '' }}</textarea>
+      <p><button type="submit">Save</button></p>
+    </form>
+  </div>
+  {{ customer_block(item.customer, history, item.reference) }}
+</div>
+{% endblock %}
