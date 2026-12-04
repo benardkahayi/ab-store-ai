@@ -49,6 +49,7 @@ async def lifespan(_: FastAPI):
     # Fail at startup (not on the first customer request) if NOTIFIER is misconfigured.
     get_notifier()
     admin.warn_if_misconfigured()
+    admin.warn_if_admin_api_misconfigured()
     # Customers, sourcing requests and feedback live in a SQLite file (DATABASE_URL).
     init_database()
     yield
@@ -72,6 +73,8 @@ app.add_middleware(
 # Staff dashboard at /admin (switched off unless ADMIN_PASSWORD is set).
 app.middleware("http")(admin.admin_security_headers)
 app.include_router(admin.router)
+# Staff JSON API for the OrderDesk PHP admin panel (switched off unless ADMIN_API_KEY is set).
+app.include_router(admin.api_router)
 
 SupportedLanguage = Literal["en", "sw"]
 PROTECTED = [Depends(require_api_key), Depends(enforce_rate_limit)]

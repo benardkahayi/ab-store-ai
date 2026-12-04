@@ -58,3 +58,10 @@ CHAT_RETENTION_DAYS = int(os.getenv("CHAT_RETENTION_DAYS", "30"))
 # Changing it logs every staff member out.
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "").strip()
 ADMIN_PASSWORD_MIN_LENGTH = 12
+
+# Staff JSON API at /api/admin/* for another admin panel (e.g. the OrderDesk PHP
+# dashboard), sent in the X-Admin-Key header. Separate from API_KEY so the chat
+# key can never read customer records. Empty (or under 32 characters): the API
+# is switched off and returns 404. Server-to-server only.
+ADMIN_API_KEY = os.getenv("ADMIN_API_KEY", "").strip()
+ADMIN_API_KEY_MIN_LENGTH = 32
