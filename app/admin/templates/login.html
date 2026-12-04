@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Staff login · AB Store{% endblock %}
+{% block content %}
+<div class="panel" style="max-width:380px;margin:60px auto">
+  <h1>AB Store staff</h1>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <form method="post" action="/admin/login">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="password">Password</label>
+    <input id="password" type="password" name="password" autocomplete="current-password" required autofocus style="width:100%">
+    <p><button type="submit">Log in</button></p>
+  </form>
+  <p class="muted">You stay logged in for 12 hours on this device.</p>
+</div>
+{% endblock %}

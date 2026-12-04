@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_chip, reason_chip, customer_block %}
+{% block title %}{{ item.reference }} · AB Store staff{% endblock %}
+{% block content %}
+<p><a href="/admin/cases">← Support cases</a></p>
+<h1>{{ item.reference }} {{ reason_chip(item.reason) }} {{ status_chip(item.status) }}</h1>
+{% if saved %}<div class="notice">Saved.</div>{% endif %}
+<div class="two">
+  <div>
+    <div class="panel">
+      <h2 style="margin-top:0">Case</h2>
+      <dl>
+        <dt>Summary</dt><dd class="pre">{{ item.summary }}</dd>
+        <dt>Language</dt><dd>{{ 'Kiswahili' if item.language == 'sw' else 'English' }}</dd>
+        <dt>Received</dt><dd>{{ item.created_at | eat }}</dd>
+        <dt>Last updated</dt><dd>{{ item.updated_at | eat }}</dd>
+      </dl>
+    </div>
+    <form class="panel" style="margin-top:16px" method="post" action="/admin/cases/{{ item.reference }}">
+      <h2 style="margin-top:0">Update</h2>
+      <input type="hidden" name="csrf_token" value="{{ admin.csrf_token }}">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == item.status }}>{{ STAFF_LABELS[s] }}</option>{% endfor %}
+      </select>
+      <label for="staff_notes">Staff notes <span class="muted">(never shown to the customer)</span></label>
+      <textarea id="staff_notes" name="staff_notes" maxlength="5000">{{ item.staff_notes or '' }}</textarea>
+      <p><button type="submit">Save</button></p>
+    </form>
+    <div class="panel" style="margin-top:16px">
+      <h2 style="margin-top:0">Chat before the handoff</h2>
+      {% if transcript %}
+        {% for m in transcript %}
+        <div class="msg {{ 'ai' if m.role == 'Assistant' }}"><b>{{ m.role }}</b><span class="pre">{{ m.text }}</span></div>
+        {% endfor %}
+      {% elif item.session_id %}
+        <p class="muted">The conversation is no longer saved (chats are deleted after a period without new messages).</p>
+      {% else %}
+        <p class="muted">This case was not started from a chat.</p>
+      {% endif %}
+    </div>
+  </div>
+  {{ customer_block(item.customer, history, item.reference) }}
+</div>
+{% endblock %}

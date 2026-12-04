@@ -15,6 +15,7 @@ from app import config
 logger = logging.getLogger("ab_store.handoff")
 
 PRIORITY_ISSUES = {"payment", "refund", "order_dispute", "complaint"}
+HANDOFF_STATUSES = ("open", "resolved")
 
 
 @dataclass
@@ -86,6 +87,31 @@ class HandoffStore:
     def mark_email_sent(self, handoff_id: str) -> None:
         with closing(self._connect()) as connection, connection:
             connection.execute("UPDATE handoffs SET email_sent = 1 WHERE handoff_id = ?", (handoff_id,))
+
+    def list_handoffs(self, status: str | None = None, limit: int = 200) -> list[dict]:
+        """Newest first; priority handoffs are not reordered (the dashboard marks them)."""
+        query = "SELECT * FROM handoffs"
+        params: tuple = ()
+        if status:
+            query += " WHERE status = ?"
+            params = (status,)
+        query += " ORDER BY created_at DESC LIMIT ?"
+        with closing(self._connect()) as connection, connection:
+            connection.row_factory = sqlite3.Row
+            rows = connection.execute(query, (*params, limit)).fetchall()
+        return [dict(row) for row in rows]
+
+    def count(self, status: str) -> int:
+        with closing(self._connect()) as connection, connection:
+            return connection.execute("SELECT COUNT(*) FROM handoffs WHERE status = ?", (status,)).fetchone()[0]
+
+    def set_status(self, handoff_id: str, status: str) -> bool:
+        """Returns False if no handoff has this ID."""
+        if status not in HANDOFF_STATUSES:
+            raise ValueError(f"status must be one of {HANDOFF_STATUSES}")
+        with closing(self._connect()) as connection, connection:
+            cursor = connection.execute("UPDATE handoffs SET status = ? WHERE handoff_id = ?", (status, handoff_id))
+        return cursor.rowcount == 1
 
     def get(self, handoff_id: str) -> dict | None:
         with closing(self._connect()) as connection, connection:

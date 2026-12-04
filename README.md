@@ -47,6 +47,20 @@ python evaluation/retrieval_eval.py       # retrieval quality on 56 EN/SW questi
 
 Chat replies include `human_support_required: true` when the bot could not answer; show a "talk to a person" option then.
 
+## Staff dashboard
+
+Open `https://<your-domain>/admin` and log in with `ADMIN_PASSWORD` (one shared staff password, at least 12 characters; without it the dashboard is switched off and `/admin` returns 404).
+
+| Page | What staff do there |
+|---|---|
+| Overview | Counts of cases to handle (priority first), new sourcing requests, open email handoffs, unhelpful answers this week |
+| Sourcing requests | Search by reference, phone, name or product; change the status (the customer's status lookup shows it at once, in their language); internal staff notes |
+| Support cases | Phone handoffs: payment, refund and complaint cases at the top; read the chat before the handoff; set the status and notes |
+| Email handoffs | Handoffs that left only an email address; mark them resolved |
+| Feedback | Answers customers rated unhelpful, with the question, to improve the knowledge base |
+
+Security: signed HttpOnly/SameSite=Strict session cookie (12 hours; changing the password logs everyone out), 5 login attempts per minute per IP, CSRF tokens on every form, no JavaScript (the Content-Security-Policy blocks scripts), pages never cached or indexed. Staff notes are never returned by the customer API.
+
 ## Deploy on Railway
 
 The repo includes a `Dockerfile`; Railway builds it automatically.
@@ -65,6 +79,7 @@ The repo includes a `Dockerfile`; Railway builds it automatically.
    | `HANDOFF_DB_PATH` | `/data/handoffs.db` |
    | `DATABASE_URL` | `sqlite:////data/business.db` (four slashes; without it customers and requests are lost on every redeploy) |
    | `CHAT_RETENTION_DAYS` | `90` |
+   | `ADMIN_PASSWORD` | staff dashboard password (at least 12 characters); leave unset to switch `/admin` off |
    | `SMTP_*`, `SUPPORT_EMAIL` | optional: email the team about handoffs and sourcing requests |
 
 4. **Settings → Deploy:** healthcheck path `/health`. **Settings → Networking:** *Generate Domain*.

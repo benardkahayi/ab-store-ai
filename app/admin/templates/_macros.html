@@ -1,0 +1,56 @@
+{% macro status_chip(status) -%}
+<span class="chip {{ 'done' if status in ('collected', 'resolved') }}">{{ STAFF_LABELS.get(status, status) }}</span>
+{%- endmacro %}
+
+{% macro reason_chip(reason) -%}
+<span class="chip {{ 'prio' if reason in PRIORITY_REASONS }}">{{ REASON_LABELS.get(reason, reason) }}{{ ' · priority' if reason in PRIORITY_REASONS }}</span>
+{%- endmacro %}
+
+{% macro filters(base, current, options, q='', param='status', labels=STAFF_LABELS) -%}
+<div class="filters">
+  {% for option in options %}
+  <a class="chip {{ 'on' if option == current }}" href="{{ base }}?{{ param }}={{ option }}{% if q %}&amp;q={{ q | urlencode }}{% endif %}">{{ labels.get(option, option) }}</a>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro search(base, status, q, placeholder) -%}
+<form class="filters" method="get" action="{{ base }}">
+  <input type="hidden" name="status" value="{{ status }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="{{ placeholder }}" maxlength="100" size="32">
+  <button type="submit">Search</button>
+  {% if q %}<a href="{{ base }}?status={{ status }}">Clear</a>{% endif %}
+</form>
+{%- endmacro %}
+
+{% macro pager(base, result, params) -%}
+{% if result.pages > 1 %}
+<div class="pager">
+  {% if result.page > 1 %}<a href="{{ base }}?{{ params }}&amp;page={{ result.page - 1 }}">← Newer</a>{% endif %}
+  <span class="muted">Page {{ result.page }} of {{ result.pages }}</span>
+  {% if result.page < result.pages %}<a href="{{ base }}?{{ params }}&amp;page={{ result.page + 1 }}">Older →</a>{% endif %}
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro customer_block(customer, history, current_ref) -%}
+<div class="panel">
+  <h2 style="margin-top:0">Customer</h2>
+  <dl>
+    <dt>Name</dt><dd>{{ customer.name }}</dd>
+    <dt>Phone</dt><dd><a href="tel:{{ customer.phone }}">{{ customer.phone }}</a> · <a href="https://wa.me/{{ customer.phone.lstrip('+') }}" rel="noopener noreferrer" target="_blank">WhatsApp</a></dd>
+    <dt>Email</dt><dd>{{ customer.email or '—' }}</dd>
+    <dt>Language</dt><dd>{{ 'Kiswahili' if customer.preferred_language == 'sw' else 'English' }}</dd>
+    <dt>Since</dt><dd>{{ customer.created_at | eat }}</dd>
+  </dl>
+  {% set others = (history.sourcing | rejectattr('reference', 'equalto', current_ref) | list) %}
+  {% set other_cases = (history.cases | rejectattr('reference', 'equalto', current_ref) | list) %}
+  {% if others or other_cases %}
+  <h2>Other requests from this customer</h2>
+  <ul>
+    {% for r in others %}<li><a href="/admin/sourcing/{{ r.reference }}">{{ r.reference }}</a> · {{ status_chip(r.status) }} · <span class="muted">{{ r.created_at | eat }}</span></li>{% endfor %}
+    {% for c in other_cases %}<li><a href="/admin/cases/{{ c.reference }}">{{ c.reference }}</a> · {{ reason_chip(c.reason) }} {{ status_chip(c.status) }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{%- endmacro %}

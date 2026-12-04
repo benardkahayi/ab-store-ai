@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_chip, filters as filter_bar, search, pager %}
+{% block title %}Sourcing requests · AB Store staff{% endblock %}
+{% block content %}
+<h1>Sourcing requests</h1>
+{{ filter_bar('/admin/sourcing', status, filters, q) }}
+{{ search('/admin/sourcing', status, q, 'Reference, phone, name or product') }}
+<p class="muted">{{ result.total }} request{{ '' if result.total == 1 else 's' }}</p>
+{% if result.items %}
+<div class="table-wrap"><table>
+  <tr><th>Reference</th><th>Product</th><th>Qty</th><th>Shipping</th><th>Customer</th><th>Status</th><th>Received</th></tr>
+  {% for r in result.items %}
+  <tr>
+    <td><a href="/admin/sourcing/{{ r.reference }}">{{ r.reference }}</a></td>
+    <td>{{ r.product_description | truncate(70) }}</td>
+    <td>{{ r.quantity or '—' }}</td>
+    <td>{{ r.shipping_preference | capitalize }}</td>
+    <td>{{ r.customer.name }}<br><span class="muted">{{ r.customer.phone }}</span></td>
+    <td>{{ status_chip(r.status) }}</td>
+    <td class="muted">{{ r.created_at | eat }}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="muted">No requests match.</p>{% endif %}
+{{ pager('/admin/sourcing', result, 'status=' ~ status ~ ('&q=' ~ (q | urlencode) if q else '')) }}
+{% endblock %}

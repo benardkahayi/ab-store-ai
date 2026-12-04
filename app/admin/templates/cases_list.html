@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_chip, reason_chip, filters as filter_bar, search, pager %}
+{% block title %}Support cases · AB Store staff{% endblock %}
+{% block content %}
+<h1>Support cases</h1>
+<p class="muted">Customers who asked for a person (with a phone number). Open cases first, priority (payment, refund, complaint) at the top.</p>
+{{ filter_bar('/admin/cases', status, filters, q) }}
+{{ search('/admin/cases', status, q, 'Reference, phone, name or summary') }}
+<p class="muted">{{ result.total }} case{{ '' if result.total == 1 else 's' }}</p>
+{% if result.items %}
+<div class="table-wrap"><table>
+  <tr><th>Reference</th><th>Reason</th><th>Summary</th><th>Customer</th><th>Status</th><th>Received</th></tr>
+  {% for c in result.items %}
+  <tr>
+    <td><a href="/admin/cases/{{ c.reference }}">{{ c.reference }}</a></td>
+    <td>{{ reason_chip(c.reason) }}</td>
+    <td>{{ c.summary | truncate(70) }}</td>
+    <td>{{ c.customer.name }}<br><span class="muted">{{ c.customer.phone }}</span></td>
+    <td>{{ status_chip(c.status) }}</td>
+    <td class="muted">{{ c.created_at | eat }}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="muted">No cases match.</p>{% endif %}
+{{ pager('/admin/cases', result, 'status=' ~ status ~ ('&q=' ~ (q | urlencode) if q else '')) }}
+{% endblock %}

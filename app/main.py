@@ -14,7 +14,7 @@ from pydantic import AnyHttpUrl, BaseModel, EmailStr, Field, UrlConstraints, fie
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app import config
+from app import admin, config
 from app.config import ALLOWED_ORIGINS, DEFAULT_LANGUAGE
 from app.db.database import get_session, init_database
 from app.db.identifiers import normalize_phone
@@ -48,6 +48,7 @@ logger = logging.getLogger("ab_store.api")
 async def lifespan(_: FastAPI):
     # Fail at startup (not on the first customer request) if NOTIFIER is misconfigured.
     get_notifier()
+    admin.warn_if_misconfigured()
     # Customers, sourcing requests and feedback live in a SQLite file (DATABASE_URL).
     init_database()
     yield
@@ -67,6 +68,10 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type", "X-API-Key"],
 )
+
+# Staff dashboard at /admin (switched off unless ADMIN_PASSWORD is set).
+app.middleware("http")(admin.admin_security_headers)
+app.include_router(admin.router)
 
 SupportedLanguage = Literal["en", "sw"]
 PROTECTED = [Depends(require_api_key), Depends(enforce_rate_limit)]

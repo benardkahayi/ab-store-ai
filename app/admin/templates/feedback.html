@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import filters as filter_bar, pager %}
+{% block title %}Feedback · AB Store staff{% endblock %}
+{% block content %}
+<h1>Answer feedback</h1>
+<p class="muted">Ratings customers gave the assistant. Unhelpful answers usually mean the knowledge base is missing or unclear on that topic.</p>
+{{ filter_bar('/admin/feedback', helpful, ('no', 'yes', 'all'), param='helpful', labels={'no': 'Unhelpful', 'yes': 'Helpful', 'all': 'All'}) }}
+<p class="muted">{{ result.total }} rating{{ '' if result.total == 1 else 's' }}</p>
+{% for f in result.items %}
+<div class="panel" style="margin-bottom:10px">
+  <div class="muted">{{ f.created_at | eat }} · {{ 'Kiswahili' if f.language == 'sw' else 'English' }} ·
+    <span class="chip {{ 'done' if f.helpful else 'prio' }}">{{ 'Helpful' if f.helpful else 'Unhelpful' }}</span></div>
+  {% if f.question %}<div class="msg"><b>Customer</b><span class="pre">{{ f.question }}</span></div>{% endif %}
+  {% if f.answer %}<div class="msg ai"><b>Assistant</b><span class="pre">{{ f.answer }}</span></div>{% endif %}
+  {% if f.comment %}<p><b>Comment:</b> <span class="pre">{{ f.comment }}</span></p>{% endif %}
+  {% if not f.question and not f.answer %}<p class="muted">Chat text removed (older feedback keeps only the rating).</p>{% endif %}
+</div>
+{% else %}<p class="muted">No ratings yet.</p>{% endfor %}
+{{ pager('/admin/feedback', result, 'helpful=' ~ helpful) }}
+{% endblock %}

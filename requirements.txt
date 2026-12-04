@@ -7,6 +7,10 @@ pydantic==2.14.2
 email-validator==2.4.0
 python-dotenv==1.2.4
 
+# Staff dashboard (/admin): page templates and HTML forms
+jinja2==3.1.6
+python-multipart==0.0.20
+
 # RAG / LLM
 openai==3.42.1
 langchain-core==1.7.4

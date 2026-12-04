@@ -52,3 +52,9 @@ EXCHANGE_RATE_TZS_PER_USD = float(os.getenv("EXCHANGE_RATE_TZS_PER_USD", "2700")
 # deleted after this many days without a new message.
 CHAT_DB_PATH = os.getenv("CHAT_DB_PATH", "data/chat_memory.db")
 CHAT_RETENTION_DAYS = int(os.getenv("CHAT_RETENTION_DAYS", "30"))
+
+# Staff dashboard at /admin. One shared password (at least 12 characters).
+# Empty (or too short): the dashboard is switched off and /admin returns 404.
+# Changing it logs every staff member out.
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "").strip()
+ADMIN_PASSWORD_MIN_LENGTH = 12
